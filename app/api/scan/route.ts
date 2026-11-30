@@ -1257,20 +1257,25 @@ export async function POST(request: NextRequest) {
         if (email && scanId) await registerScan(email, scanId).catch(() => {})
         // lead dashboard (/admin/leads): score, counts and answers only, no screenshots or page text
         if (email) await saveLeadScan({ scanId, email, url: validUrl, niche: v2.niche, results: v2.results, checkpoints: checkpointByRuleId })
-        // test scans are kept for blind labelling (lib/lab); customer scans never are
+        // every scan is kept in the lab (lib/lab, behind LAB_KEY) for labelling: test scans, customers' free
+        // scans and each page of a paid report, so accuracy is also measured on real stores
         let labId: string | undefined
-        if (email && isTestEmail(email)) {
+        const labSource = email && isTestEmail(email) ? 'test' : paidScan && reportJob ? 'report' : email ? 'free' : null
+        if (labSource) {
+          const id = labSource === 'test' ? scanId || `scan-${Date.now()}` : `${labSource === 'report' ? 'paid' : 'free'}-${(scanId || reportJob || Date.now().toString(36)).replace(/[^a-zA-Z0-9_-]/g, '')}`
           labId = await saveTestScan({
-            id: scanId || `scan-${Date.now()}`,
+            id,
             url: validUrl,
-            email,
+            email: email || '',
             niche: v2.niche,
             model: v2.model,
             rules: v2Rules,
             results: v2.results,
             evidence: v2.evidence,
+            source: labSource,
+            scanRef: scanId || undefined,
           }).catch((e) => {
-            console.warn('[scan] test scan not saved to the lab:', e)
+            console.warn('[scan] scan not saved to the lab:', e)
             return undefined
           })
         }
@@ -1278,7 +1283,8 @@ export async function POST(request: NextRequest) {
         const reportImages = paidScan && reportJob ? await saveFlowImages(reportJob, v2.evidence).catch((e) => { console.warn('[scan] report images not saved', e); return [] }) : undefined
         // background scans: the first screens double as the results page previews
         const previews = phase === 'judge' || phase === 'both' ? { desktop: v2.evidence.desktopTiles[0]?.dataUrl ?? null, mobile: v2.evidence.mobileTiles[0]?.dataUrl ?? null } : undefined
-        return NextResponse.json({ results: v2.results.map(withCheckpoint), screenshot: v2.screenshot, engine: 'v2', model: v2.model, timings: v2.timings, diag: v2.diag, labId, reportImages, previews })
+        // labId only for test scans: on the results page it means test mode (everything unlocked, no offer, lab link)
+        return NextResponse.json({ results: v2.results.map(withCheckpoint), screenshot: v2.screenshot, engine: 'v2', model: v2.model, timings: v2.timings, diag: v2.diag, labId: labSource === 'test' ? labId : undefined, reportImages, previews })
       } catch (e) {
         if (e instanceof PageCheckError) {
           return NextResponse.json({ error: e.message, code: e.code }, { status: 422 })

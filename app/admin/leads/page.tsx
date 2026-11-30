@@ -9,7 +9,7 @@ import { eur } from '@/lib/estimate'
 import { callLink } from '@/lib/call'
 
 type Answer = 'pass' | 'fail' | 'na' | 'unknown'
-type ScanRow = { id: string; created_at: string; scan_id: string | null; url: string; page_type: string | null; niche: string | null; score: number | null; passed: number | null; failed: number | null; na: number | null; unknown: number | null; test: boolean; results: { id: string; title: string; answer: Answer; reason: string; priority?: string; difficulty?: string }[] | null }
+type ScanRow = { resultsHref?: string; labHref?: string; id: string; created_at: string; scan_id: string | null; url: string; page_type: string | null; niche: string | null; score: number | null; passed: number | null; failed: number | null; na: number | null; unknown: number | null; test: boolean; results: { id: string; title: string; answer: Answer; reason: string; priority?: string; difficulty?: string }[] | null }
 type Status = 'new' | 'contacted' | 'call' | 'won' | 'lost'
 type LeadRow = {
   id: string
@@ -30,6 +30,7 @@ type LeadRow = {
   status?: Status | null
   notes?: string | null
   scans: ScanRow[]
+  reports?: { href: string; created_at: string; url: string; status: string }[]
   leak: number | null
   worthCall: boolean
   test: boolean
@@ -287,6 +288,8 @@ export default function LeadsPage() {
 }
 
 function Detail({ lead: l, saving, onSave }: { lead: LeadRow; saving?: string; onSave: (p: { status?: Status; notes?: string }) => void }) {
+  // the lab sits behind the same key as this page: carry ?key= over
+  const labQ = typeof window !== 'undefined' ? window.location.search : ''
   const [notes, setNotes] = useState(l.notes || '')
   const [copied, setCopied] = useState('')
   const [scanIdx, setScanIdx] = useState(0)
@@ -317,6 +320,19 @@ function Detail({ lead: l, saving, onSave }: { lead: LeadRow; saving?: string; o
             </a>
           )}
         </div>
+        {/* what this lead saw, and where to check it */}
+        {(scan?.resultsHref || scan?.labHref || (l.reports && l.reports.length > 0)) && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            {scan?.resultsHref && <a href={scan.resultsHref} target="_blank" rel="noreferrer" className="cxo-btn cxo-btn-ghost">Free scan results ↗</a>}
+            {scan?.labHref && <Link href={`${scan.labHref}${labQ}`} className="cxo-btn cxo-btn-ghost">Check it in the lab</Link>}
+            {(l.reports || []).map((rep) => (
+              <a key={rep.href} href={rep.href} target="_blank" rel="noreferrer" className="cxo-btn cxo-btn-ghost">
+                Paid report {day(rep.created_at)}{rep.status !== 'done' ? ` (${rep.status})` : ''} ↗
+              </a>
+            ))}
+            {(l.reports || []).length > 0 && <Link href={`/lab${labQ}`} className="text-sm text-[var(--text-muted)] underline">Report pages in the lab →</Link>}
+          </div>
+        )}
         {!scan && <p className="text-sm text-[var(--text-muted)]">{l.route === 'call' ? 'Asked for a call, no scan.' : 'No scan stored for this email.'}</p>}
         {scan &&
           groups.map((g) => {

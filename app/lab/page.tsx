@@ -1,13 +1,21 @@
 'use client'
 
-// Test lab, home: saved test scans and the scanner's accuracy per checkpoint against Louis's labels.
+// Lab, home: test scans, customers' free scans and paid report pages, and the scanner's accuracy per checkpoint against Louis's labels.
 // A checkpoint is ready to go Live at 90%+ agreement on at least MIN_LABELS labelled stores.
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/base'
 import { MIN_LABELS, TARGET, VERDICT_LABEL, type Verdict } from '@/lib/lab/verdict'
 
-type ScanRow = { id: string; url: string; createdAt: string; niche: string; checkpoints: number; labelled: number }
+type Source = 'test' | 'free' | 'report'
+type ScanRow = { id: string; url: string; createdAt: string; niche: string; checkpoints: number; labelled: number; source?: Source; live?: string; email?: string; revenue?: string; fails?: number }
+const SOURCES: { id: Source; label: string; empty: string }[] = [
+  { id: 'test', label: 'Test scans', empty: 'No test scans yet.' },
+  { id: 'free', label: 'Free scans', empty: 'No customer free scans yet. Every free scan run on cxo.studio lands here.' },
+  { id: 'report', label: 'Paid reports', empty: 'No paid reports yet. Each page of every report bought lands here.' },
+]
+const PAGE: Record<string, string> = { homepage: 'Homepage', category: 'Collection', product: 'Product', cart: 'Cart', checkout: 'Checkout' }
+const pageOf = (id: string) => PAGE[(id.split('__')[1] || '').split('~')[0]] || ''
 type NoteRow = { scan: string; url: string; id: string; title: string; note: string }
 type AccRow = { id: string; title: string; status?: string; method?: string; min?: number; area?: string; labelled: number; agree: number; unknown: number; flips: number; runs: number; verdict: Verdict; mismatches: { scan: string; url: string; ai: string; louis: string }[] }
 
@@ -38,6 +46,7 @@ export default function LabHome() {
   const [filter, setFilter] = useState<Verdict | 'all'>('all')
   const [newUrl, setNewUrl] = useState('')
   const [scanning, setScanning] = useState('')
+  const [tab, setTab] = useState<Source>('test')
 
   /** Test scan of any URL from the lab: Live and Draft checkpoints, saved here for labelling (2 to 3 minutes). */
   const startScan = async (e: React.FormEvent) => {
@@ -184,23 +193,49 @@ export default function LabHome() {
         {data && (
           <>
             <section className="flex flex-col gap-3">
-              <h2 className="font-[family-name:var(--font-display)] text-xl font-bold">Test scans ({data.scans.length})</h2>
-              {data.scans.length === 0 && <p className="text-sm text-[var(--text-muted)]">No test scans yet.</p>}
-              <div className="flex flex-col divide-y empty:hidden divide-[var(--border)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
-                {data.scans.map((s) => {
-                  const done = s.labelled >= s.checkpoints
+              {/* test scans, customers' free scans, and each page of paid reports: all labelled the same way */}
+              <div className="flex flex-wrap items-center gap-2">
+                {SOURCES.map((t) => {
+                  const n = data.scans.filter((x) => (x.source || 'test') === t.id).length
                   return (
-                    <Link key={s.id} href={`/lab/${s.id}${q}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[var(--bg-subtle)]">
-                      <span className="min-w-0 flex-1 truncate font-semibold">{host(s.url)}</span>
-                      <span className="text-sm text-[var(--text-muted)]">{s.niche}</span>
-                      <span className="text-sm text-[var(--text-muted)]">{new Date(s.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                      <span className="rounded-[var(--radius-pill)] px-2.5 py-0.5 text-xs font-semibold" style={{ background: done ? 'var(--result-pass-bg)' : 'var(--surface-muted)', color: done ? 'var(--result-pass-fg)' : 'var(--text-muted)' }}>
-                        {done ? 'Labelled' : `${s.labelled}/${s.checkpoints} labelled`}
-                      </span>
-                    </Link>
+                    <button key={t.id} type="button" onClick={() => setTab(t.id)} className="rounded-[var(--radius-pill)] border px-3 py-1.5 text-sm font-semibold" style={{ borderColor: tab === t.id ? 'var(--text)' : 'var(--border)', background: tab === t.id ? 'var(--text)' : 'var(--surface)', color: tab === t.id ? 'var(--surface)' : 'var(--text-muted)' }}>
+                      {t.label} ({n})
+                    </button>
                   )
                 })}
               </div>
+              {tab !== 'test' && (
+                <p className="max-w-[760px] text-sm leading-relaxed text-[var(--text-muted)]">
+                  {tab === 'free' ? 'Real free scans, with the screenshots the scanner judged. Open one to label it: your labels count toward the same accuracy as test scans. "What they saw" opens the results page the customer got.' : 'Every page of every paid report. Label them to check the report against the real store. "What they saw" opens the report the customer got.'}
+                </p>
+              )}
+              {(() => {
+                const rows = data.scans.filter((x) => (x.source || 'test') === tab)
+                if (!rows.length) return <p className="text-sm text-[var(--text-muted)]">{SOURCES.find((t) => t.id === tab)!.empty}</p>
+                return (
+                  <div className="flex flex-col divide-y divide-[var(--border)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
+                    {rows.map((s) => {
+                      const done = s.labelled >= s.checkpoints
+                      return (
+                        <div key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[var(--bg-subtle)]">
+                          <Link href={`/lab/${s.id}${q}`} className="min-w-0 flex-1 truncate font-semibold hover:underline">
+                            {host(s.url)}
+                            {tab === 'report' && pageOf(s.id) && <span className="ml-2 font-normal text-[var(--text-muted)]">{pageOf(s.id)}</span>}
+                          </Link>
+                          {tab !== 'test' && s.email && <span className="truncate text-sm text-[var(--text-muted)]">{s.email}{s.revenue ? ` · ${s.revenue}` : ''}</span>}
+                          <span className="text-sm text-[var(--text-muted)]">{s.niche}</span>
+                          {typeof s.fails === 'number' && tab !== 'test' && <span className="text-sm text-[var(--text-muted)]">{s.fails} issues</span>}
+                          <span className="text-sm text-[var(--text-muted)]">{new Date(s.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                          {s.live && <a href={s.live} target="_blank" rel="noreferrer" className="text-sm text-[var(--text-muted)] underline">What they saw ↗</a>}
+                          <Link href={`/lab/${s.id}${q}`} className="rounded-[var(--radius-pill)] px-2.5 py-0.5 text-xs font-semibold" style={{ background: done ? 'var(--result-pass-bg)' : 'var(--surface-muted)', color: done ? 'var(--result-pass-fg)' : 'var(--text-muted)' }}>
+                            {done ? 'Labelled' : `${s.labelled}/${s.checkpoints} labelled`}
+                          </Link>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )
+              })()}
             </section>
 
             <section className="flex flex-col gap-3">

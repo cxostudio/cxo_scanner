@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { minLabels, verdictOf } from '@/lib/lab/verdict'
 import { getLabels, getModes, getNotes, getTestScan, labAllowed, labelQueue, listTestScans, type LabLabel, type LabScan } from '@/lib/lab/store'
+import { liveLinks } from '@/lib/lab/links'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -63,9 +64,12 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // customer scans: link to what the customer saw (free scan results or paid report)
+    const links = await liveLinks(scans.map(({ scan }) => ({ id: scan.id, source: scan.source, scanRef: scan.scanRef }))).catch(() => ({} as Awaited<ReturnType<typeof liveLinks>>))
     return NextResponse.json({
       scans: scans.map(({ scan, labels }) => {
         const queue = labelQueue(scan).filter((c) => !c.skip)
+        const link = links[scan.id]
         return {
           id: scan.id,
           url: scan.url,
@@ -73,6 +77,11 @@ export async function GET(req: NextRequest) {
           niche: scan.niche,
           checkpoints: queue.length,
           labelled: queue.filter((c) => labels[c.id]).length,
+          source: scan.source || 'test',
+          live: link?.href,
+          email: link?.email,
+          revenue: link?.revenue,
+          fails: scan.answers.filter((a) => a.answer === 'fail').length,
         }
       }),
       // every note, for the definition fixes

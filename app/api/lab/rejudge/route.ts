@@ -8,6 +8,7 @@ import { filterCheckpointsByUrl } from '@/lib/conversionCheckpoints/filterByUrlP
 import { judgeEvidence } from '@/lib/scanV2'
 import { V2_MODEL } from '@/lib/scanV2/judge'
 import { getLabels, getTestScan, labAllowed, listTestScans, loadEvidence, saveRejudge, type LabLabel, type LabScan } from '@/lib/lab/store'
+import { isCustomerScanId } from '@/lib/lab/links'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -86,7 +87,9 @@ export async function POST(req: NextRequest) {
     const current = dry ? withProposed(fresh.data, cps ? new Set(cps.split(',')) : undefined) : new Map(fresh.data.rules.map((r) => [r.id, r]))
 
     const one = req.nextUrl.searchParams.get('id')
-    const ids = one ? [one] : (await listTestScans()).map((s) => s.id)
+    // all: test scans, plus customer scans only once they have labels (re-judging unlabelled ones measures nothing)
+    const all = (await listTestScans()).map((s) => s.id)
+    const ids = one ? [one] : (await Promise.all(all.map(async (id) => (!isCustomerScanId(id) || Object.keys(await getLabels(id).catch(() => ({}))).length ? id : null)))).filter((x): x is string => !!x)
     const out: Awaited<ReturnType<typeof rejudgeOne>>[] = []
     // a few at a time: each re-judge sends ~20 screenshots per checkpoint group
     for (let i = 0; i < ids.length; i += 3) {

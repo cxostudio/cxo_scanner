@@ -58,7 +58,13 @@ export type LabScan = {
   model?: string
   /** Earlier runs on the same evidence, newest last. */
   history?: { judgedAt: string; model?: string; answers: LabScan['answers'] }[]
+  /** Where the scan came from: a test scan, a customer's free scan, or one page of a paid report. Missing = test. */
+  source?: LabSource
+  /** Customer scans: the scan id (free scan) or report page id (report_<order>__<page>), to open the live result. */
+  scanRef?: string
 }
+
+export type LabSource = 'test' | 'free' | 'report'
 
 const IMAGE_KEYS = ['desktopTiles', 'mobileTiles', 'tabTiles', 'galleryTile', 'mobileMenu', 'cartHeader', 'emptyCart', 'cartView', 'cartPage', 'mobileCartView', 'mobileCartPage', 'checkout', 'mobileCheckout'] as const
 
@@ -105,7 +111,7 @@ async function bucket() {
 const safeId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80)
 
 /** Keep one test scan: screenshots, the rest of the evidence, checkpoints with their definitions, the answers. */
-export async function saveTestScan(input: { id: string; url: string; email: string; niche: string; model?: string; rules: ScanRule[]; results: V2Row[]; evidence: Evidence }) {
+export async function saveTestScan(input: { id: string; url: string; email: string; niche: string; model?: string; rules: ScanRule[]; results: V2Row[]; evidence: Evidence; source?: LabSource; scanRef?: string }) {
   const store = await bucket()
   const id = safeId(input.id) || `scan-${Date.now()}`
   const ev = input.evidence
@@ -150,6 +156,8 @@ export async function saveTestScan(input: { id: string; url: string; email: stri
     rules: input.rules,
     judgedAt: new Date().toISOString(),
     model: input.model,
+    source: input.source || 'test',
+    scanRef: input.scanRef,
   }
   await writeVersion(store, `scans/${id}/meta`, meta)
   // a re-scan of the same scan id: remove the previous screenshots (labels are kept)
@@ -301,7 +309,7 @@ export async function imageUrls(scan: LabScan): Promise<string[]> {
   return (data || []).map((d) => d.signedUrl || '')
 }
 
-/** Lab pages and APIs: open on Vercel previews, LAB_KEY everywhere else. */
+/** Lab pages and APIs: LAB_KEY when it is set (the lab holds customer scans and emails); open on previews without one. */
 export function labAllowed(key: string | null | undefined) {
   const expected = process.env.LAB_KEY?.trim()
   if (expected) return key === expected

@@ -84,10 +84,40 @@ export async function GET(req: NextRequest) {
       )
     }
     rows.sort((a, b) => latest(b).localeCompare(latest(a)))
-    return NextResponse.json({ leads: rows, scansError })
+    // links to what each lead saw: the free scan results page per scan, and their paid reports
+    const links = await jobLinks(rows.flatMap((r) => r.scans.map((s) => s.scan_id).filter((x): x is string => !!x)), rows.map((r) => r.email.toLowerCase())).catch(() => ({ results: {}, reports: {} } as Awaited<ReturnType<typeof jobLinks>>))
+    const out = rows.map((r) => ({
+      ...r,
+      scans: r.scans.map((s) => ({ ...s, resultsHref: s.scan_id ? links.results[s.scan_id] : undefined, labHref: s.scan_id ? `/lab/free-${s.scan_id.replace(/[^a-zA-Z0-9_-]/g, '')}` : undefined })),
+      reports: links.reports[r.email.toLowerCase()] || [],
+    }))
+    return NextResponse.json({ leads: out, scansError })
   } catch (e) {
     return NextResponse.json({ error: String((e as Error).message || e) }, { status: 500 })
   }
+}
+
+/** scan_id → results page, and email → paid reports (order page + its lab pages). */
+async function jobLinks(scanIds: string[], emails: string[]) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const results: Record<string, string> = {}
+  const reports: Record<string, { href: string; created_at: string; url: string; status: string }[]> = {}
+  if (!url || !key) return { results, reports }
+  const { createClient } = await import('@supabase/supabase-js')
+  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+  for (let i = 0; i < scanIds.length; i += 200) {
+    const { data } = await sb.from('scan_jobs').select('id,scan_id').in('scan_id', scanIds.slice(i, i + 200))
+    for (const j of data || []) results[j.scan_id as string] = `/scan/results?id=${j.id}`
+  }
+  for (let i = 0; i < emails.length; i += 200) {
+    const { data } = await sb.from('scan_jobs').select('id,scan_id,email,url,status,created_at').like('scan_id', 'report_%').in('email', emails.slice(i, i + 200)).order('created_at', { ascending: false })
+    for (const j of (data || []) as { id: string; scan_id: string; email: string; url: string; status: string; created_at: string }[]) {
+      if (j.scan_id.includes('__')) continue // a page of a report, not the order
+      const e = j.email.toLowerCase()
+      reports[e] = [...(reports[e] || []), { href: `/scan/report?id=${j.id}`, created_at: j.created_at, url: j.url, status: j.status }]
+    }
+  }
+  return { results, reports }
 }
 
 const latest = (r: { created_at: string; scans: LeadScan[] }) => [r.created_at, ...r.scans.map((s) => s.created_at)].sort().pop() || ''
