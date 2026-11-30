@@ -1252,7 +1252,7 @@ export async function POST(request: NextRequest) {
           const j = await judgeEvidence(ev, v2Rules, apiKey)
           v2 = { results: j.results, screenshot: ev.desktopTiles[0]?.dataUrl ?? null, niche: j.niche, evidence: ev, timings: { captureMs: 0, judgeMs: Date.now() - t1 }, model: V2_MODEL(), diag: { measured: j.measured, usage: j.usage, checkpoints: v2Rules.length } as never }
         } else {
-          v2 = await runScanV2(validUrl, v2Rules, apiKey, { extended: paidScan, referee: paidScan })
+          v2 = await runScanV2(validUrl, v2Rules, apiKey, { extended: paidScan })
         }
         if (email && scanId) await registerScan(email, scanId).catch(() => {})
         // lead dashboard (/admin/leads): score, counts and answers only, no screenshots or page text

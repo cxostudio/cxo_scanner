@@ -11,6 +11,7 @@ import { completeJob, createJob, failJob, getJob, listJobsByPrefix, markEmailed,
 import { getConversionCheckpointRules } from '@/lib/conversionCheckpoints/getCheckpointRules'
 import { saveImage, signedUrls, type ReportImage } from './images'
 import { visionPins } from './visionPins'
+import { refereeResults } from './referee'
 import { areaOf, type ReportArea } from './areas'
 import { previews, selfOrigin } from '@/lib/scanJobs/runServer'
 import { resultsEmailFor } from '@/lib/scanJobs/finish'
@@ -138,6 +139,17 @@ export async function locatePage(id: string): Promise<void> {
   if (!job || job.status === 'done' || !job.snapshot) return
   const snap = job.snapshot as ReportPageSnapshot
   const parentScanId = job.scan_id.split('__')[0]
+  // the second judge runs next to the pins, capped so it never holds the page back
+  const refereeP = Promise.race([
+    refereeResults(job.scan_id, snap.results as Row[]).catch((e) => { console.warn('[report] second judge failed', job.scan_id, e); return null }),
+    new Promise<null>((res) => setTimeout(() => res(null), 200_000)),
+  ])
+  const withReferee = async (s: ReportPageSnapshot): Promise<ReportPageSnapshot> => {
+    const ref = await refereeP
+    if (!ref) { console.warn('[report] second judge skipped', job.scan_id); return s }
+    console.log(`[report] second judge ${job.scan_id}: ${ref.disagreements} disagreements, $${ref.costUsd.toFixed(3)}`)
+    return { ...s, results: ref.results } as ReportPageSnapshot
+  }
   try {
     const cp = await getConversionCheckpointRules().catch(() => null)
     const tags = new Map<string, string[]>()
@@ -186,10 +198,10 @@ export async function locatePage(id: string): Promise<void> {
       return (await Promise.all(jobs)).flat()
     }
     const [desktop, mobile, flowPins] = await Promise.all([one('desktop'), one('mobile'), snap.page === 'product' ? flow() : Promise.resolve([])])
-    await completeJob(job.id, { ...snap, located: { desktop, mobile }, flowPins } as ReportPageSnapshot)
+    await completeJob(job.id, await withReferee({ ...snap, located: { desktop, mobile }, flowPins } as ReportPageSnapshot))
   } catch (e) {
     console.error('[report] locate step failed', job.scan_id, e)
-    await completeJob(job.id, snap)
+    await completeJob(job.id, await withReferee(snap))
   }
   await finalize(parentScanId)
 }
