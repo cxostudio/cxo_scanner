@@ -5,7 +5,7 @@ import { applyGuards } from './guards'
 
 const EMPTY_CART = 'rec53BnzEh3jbjz4O'
 import { captureEvidence, PageCheckError, type Evidence, type Tile } from './capture'
-import { judge, V2_MODEL, type Niche, type Rule, type Verdict } from './judge'
+import { judge, V2_MODEL, REFEREE_MODEL, type Niche, type Rule, type Verdict } from './judge'
 import { MEASURED } from './measured'
 
 export { PageCheckError }
@@ -22,6 +22,11 @@ export type V2Row = {
   rule?: string
   seen?: string[]
   by?: 'Seen in' | 'Code check' | 'Measured'
+  /** Paid report: the second judge disagreed. Shown as "Worth checking", left out of the score (status 'unknown'). */
+  check?: boolean
+  /** What each judge said, when they disagreed: for the report and the lab. */
+  first?: { answer: 'pass' | 'fail'; reason: string }
+  second?: { answer: 'pass' | 'fail' | 'na' | 'unknown'; reason: string }
   /** Shown in the free scan; other results are counted but locked. */
   freeScan?: boolean
 }
@@ -134,7 +139,7 @@ async function galleryTiles(ev: Evidence): Promise<Tile[]> {
 /** Minified files and browser caching: Shopify handles its own, apps often do not. */
 const APP_CAUSED = new Set(['rec18dg644AXcffV0', 'receyw3XXgQfA6ylx', 'recJIKYF3A1cqKzEn'])
 
-export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string, opts: { guards?: boolean; gallery?: boolean } = {}) {
+export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string, opts: { guards?: boolean; gallery?: boolean; referee?: boolean } = {}) {
   if (opts.gallery) (ev as { useGallery?: boolean }).useGallery = true
   ev.sellsOnline = sellsOnline(ev)
   await backfillDiscounts(ev)
@@ -170,7 +175,20 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
     if (r.status === 'Draft' && r.method === 'Measured') settled.set(r.id, { answer: 'unknown', evidence: UNMEASURED })
   }
   const measured = settled.size
-  const { niche, verdicts, usage } = await judge(ev, rules.filter((r) => !settled.has(r.id)), apiKey)
+  const aiRules = rules.filter((r) => !settled.has(r.id))
+  // paid report: the second judge runs at the same time, on the same evidence, without the double check
+  const refereeRun = opts.referee && aiRules.length ? judge(ev, aiRules, apiKey, { model: REFEREE_MODEL(), verify: false }).catch((e) => { console.warn('[scanV2] referee failed', e); return null }) : Promise.resolve(null)
+  const { niche, verdicts, usage } = await judge(ev, aiRules, apiKey)
+  // never let the second judge break or stall a report page: at most 60 s more than the main judge
+  const referee = await Promise.race([refereeRun, new Promise<null>((res) => setTimeout(() => res(null), 60_000))])
+  if (opts.referee && !referee) console.warn('[scanV2] referee skipped (slow or failed)')
+  if (referee) {
+    usage.calls += referee.usage.calls
+    usage.inputTokens += referee.usage.inputTokens
+    usage.outputTokens += referee.usage.outputTokens
+    usage.costUsd += referee.usage.costUsd
+  }
+  const refereeById = new Map((referee?.verdicts || []).map((v) => [v.id, v]))
   const byId = new Map<string, Answer & { coveredByShopify?: boolean }>(verdicts.map((v) => [v.id, v]))
   for (const [id, m] of Array.from(settled)) byId.set(id, m)
   // a page that does not sell online: buying checkpoints are not relevant, whatever the model said
@@ -203,7 +221,12 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
   }
   const results: V2Row[] = rules.map((r) => {
     const v = byId.get(r.id)
-    const status = v?.answer ?? 'unknown'
+    let status = v?.answer ?? 'unknown'
+    // the two judges say the opposite (pass vs fail) on an AI-judged checkpoint: we don't claim either
+    const ref = refereeById.get(r.id)
+    const disagree = !!ref && !settled.has(r.id) && !v?.by && (status === 'pass' || status === 'fail') && (ref.answer === 'pass' || ref.answer === 'fail') && ref.answer !== status
+    const firstAnswer = status as 'pass' | 'fail'
+    if (disagree) status = 'unknown'
     return {
       ruleId: r.id,
       ruleTitle: r.title,
@@ -216,17 +239,18 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
       ...(v?.rule ? { rule: v.rule } : {}),
       ...(v?.seen?.length ? { seen: v.seen } : {}),
       ...(v?.by ? { by: v.by } : settled.has(r.id) && !v?.coveredByShopify ? { by: 'Measured' as const } : {}),
+      ...(disagree ? { check: true, first: { answer: firstAnswer, reason: v?.evidence || '' }, second: { answer: ref!.answer, reason: ref!.evidence } } : ref && !settled.has(r.id) ? { second: { answer: ref.answer, reason: ref.evidence } } : {}),
     }
   })
   return { results, niche, measured, usage }
 }
 
-export async function runScanV2(url: string, rules: Rule[], apiKey: string, opts: { extended?: boolean } = {}) {
+export async function runScanV2(url: string, rules: Rule[], apiKey: string, opts: { extended?: boolean; referee?: boolean } = {}) {
   const t0 = Date.now()
   // the extra capture steps run when a checkpoint needs them: always in test mode
   const ev = await captureEvidence(url, { extended: opts.extended || rules.some((r) => r.status === 'Draft') })
   const t1 = Date.now()
-  const { results, niche, measured, usage } = await judgeEvidence(ev, rules, apiKey)
+  const { results, niche, measured, usage } = await judgeEvidence(ev, rules, apiKey, { referee: opts.referee })
   const screenshot = ev.desktopTiles[0]?.dataUrl ?? null
   console.log(`[scanV2] ${url} ${rules.length} checkpoints, niche ${niche}, capture ${t1 - t0}ms judge ${Date.now() - t1}ms model ${V2_MODEL()} tiles ${ev.desktopTiles.length}+${ev.mobileTiles.length}`)
   const diag = {

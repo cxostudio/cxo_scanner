@@ -253,11 +253,24 @@ export const DOUBLE_CHECK = new Set([
   'rec0vpX5Qe3QWLYwv', // body types, each model labelled (2 → 4 of 4)
 ])
 export const VERIFY_MODEL = () => process.env.SCAN_VERIFY_MODEL || 'anthropic/claude-sonnet-4.5'
+/** Paid report: a second, independent judge on every checkpoint. Where it disagrees, the report says "Worth checking". */
+export const REFEREE_MODEL = () => process.env.SCAN_REFEREE_MODEL || 'google/gemini-2.5-pro'
 
 /** Recent model-call failures, for the lab's dry run (no keys, messages only). */
 export const judgeErrors: string[] = []
 
 export type Usage = { calls: number; inputTokens: number; outputTokens: number; costUsd: number }
+
+/** Fallback when OpenRouter returns no price: list prices in USD per million tokens (Nov 2026). */
+const PRICES: Record<string, [number, number]> = {
+  'google/gemini-2.5-flash': [0.3, 2.5],
+  'google/gemini-2.5-pro': [1.25, 10],
+  'anthropic/claude-sonnet-4.5': [3, 15],
+}
+export function estimateCost(model: string, inTok: number, outTok: number): number {
+  const p = PRICES[model]
+  return p ? (inTok * p[0] + outTok * p[1]) / 1e6 : 0
+}
 
 async function judgeGroup(client: OpenRouter, ev: Evidence, group: Rule[], shared: { text: string; imgs: ReturnType<typeof images> }, usage?: Usage, model = V2_MODEL()): Promise<{ niche?: string; verdicts: Verdict[] }> {
   const list = group.map(describe).join('\n')
@@ -281,13 +294,17 @@ async function judgeGroup(client: OpenRouter, ev: Evidence, group: Rule[], share
         maxTokens: 6000,
         stream: false,
         responseFormat: { type: 'json_object' },
+        // ask OpenRouter for the real price of the call (it is left out otherwise)
+        usage: { include: true },
       } as any)
       if (usage) {
         const u = res?.usage || {}
+        const inTok = Number(u.promptTokens ?? u.prompt_tokens ?? 0)
+        const outTok = Number(u.completionTokens ?? u.completion_tokens ?? 0)
         usage.calls++
-        usage.inputTokens += Number(u.promptTokens ?? u.prompt_tokens ?? 0)
-        usage.outputTokens += Number(u.completionTokens ?? u.completion_tokens ?? 0)
-        usage.costUsd += Number(u.cost ?? 0)
+        usage.inputTokens += inTok
+        usage.outputTokens += outTok
+        usage.costUsd += Number(u.cost ?? 0) || estimateCost(model, inTok, outTok)
       }
       const parsed = parse(res?.choices?.[0]?.message?.content)
       const byId = new Map(parsed.results.map((v) => [v.id, v]))
@@ -322,7 +339,8 @@ function majorityNiche(answers: (string | undefined)[]): Niche {
   return best
 }
 
-export async function judge(ev: Evidence, rules: Rule[], apiKey: string): Promise<{ niche: Niche; verdicts: Verdict[]; usage: Usage }> {
+export async function judge(ev: Evidence, rules: Rule[], apiKey: string, opts: { model?: string; verify?: boolean } = {}): Promise<{ niche: Niche; verdicts: Verdict[]; usage: Usage }> {
+  const model = opts.model || V2_MODEL()
   const client = new OpenRouter({ apiKey })
   const usage: Usage = { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 }
   // one set of requests per part of the page, each with only that part's images; a stable order
@@ -339,7 +357,7 @@ export async function judge(ev: Evidence, rules: Rule[], apiKey: string): Promis
     const shared = { text: evidenceText(ev, sc), imgs: images(ev, sc, dev) }
     for (let i = 0; i < list.length; i += GROUP_SIZE) jobs.push({ group: list.slice(i, i + GROUP_SIZE), shared })
   }
-  const out = await Promise.all(jobs.map((j) => judgeGroup(client, ev, j.group, j.shared, usage)))
+  const out = await Promise.all(jobs.map((j) => judgeGroup(client, ev, j.group, j.shared, usage, model)))
   const verdicts = out.flatMap((o) => o.verdicts)
   // checkpoints the model skipped get one more try, together
   // checkpoints the model skipped get one more try, each with ITS OWN part of the page: a skipped checkout
@@ -354,7 +372,7 @@ export async function judge(ev: Evidence, rules: Rule[], apiKey: string): Promis
     const retried = await Promise.all(
       Array.from(again).map(([k, list]) => {
         const [sc, dev] = k.split('|') as [Scope, DeviceKey]
-        return judgeGroup(client, ev, list, { text: evidenceText(ev, sc), imgs: images(ev, sc, dev) }, usage)
+        return judgeGroup(client, ev, list, { text: evidenceText(ev, sc), imgs: images(ev, sc, dev) }, usage, model)
       }),
     )
     const retry = new Map(retried.flatMap((o) => o.verdicts).map((v) => [v.id, v]))
@@ -365,7 +383,7 @@ export async function judge(ev: Evidence, rules: Rule[], apiKey: string): Promis
   // independent look, one checkpoint per call (all the model's attention on that one rule) with a stronger
   // model. When the two disagree, the focused answer wins.
   const toVerify = rules.filter((r) => DOUBLE_CHECK.has(r.id) && ['pass', 'fail'].includes(verdicts.find((v) => v.id === r.id)?.answer || ''))
-  if (toVerify.length && process.env.SCAN_DOUBLE_CHECK !== 'off') {
+  if (toVerify.length && opts.verify !== false && process.env.SCAN_DOUBLE_CHECK !== 'off') {
     const second = await Promise.all(
       toVerify.map((r) => judgeGroup(client, ev, [r], { text: evidenceText(ev, scopeFor(r)), imgs: images(ev, scopeFor(r), deviceOf(r)) }, usage, VERIFY_MODEL()).then((o) => o.verdicts[0])),
     )

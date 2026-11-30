@@ -127,7 +127,7 @@ function ReportView({ data, id, reload }: { data: Report; id: string; reload: ()
     // an area where we could check less than half is not scored: a 100 there would mean nothing
     const blind = rows.length > 0 && j.length < rows.length / 2
     const f = j.filter((r) => r.status !== 'na' && !r.coveredByShopify && !r.passed).sort(byImpact)
-    return { ...a, rows, blind, fails: f, passed: j.filter((r) => r.passed), unknown: rows.filter(isUnknown), score: j.length && !blind ? scoreOf(j) : null, page: data.pages.find((p) => p.key === a.page) }
+    return { ...a, rows, blind, fails: f, passed: j.filter((r) => r.passed), unknown: rows.filter((r) => isUnknown(r) && !r.check), check: rows.filter((r) => r.check), score: j.length && !blind ? scoreOf(j) : null, page: data.pages.find((p) => p.key === a.page) }
   }).filter((a) => a.rows.length), [all, data.pages])
   // the thank-you tab: always there when the checkpoints exist, results once the buyer uploads
   const ty = data.thankYou
@@ -137,7 +137,7 @@ function ReportView({ data, id, reload }: { data: Report; id: string; reload: ()
     const j = rows.filter((r) => !isUnknown(r))
     const f = j.filter((r) => r.status !== 'na' && !r.passed).sort(byImpact)
     const shots: Shot[] = ty.shots.map((x) => ({ role: 'thankyou', device: x.device, label: THANK_YOU.label, url: x.url, pins: x.pins }))
-    return { ...THANK_YOU, page: undefined, rows, blind: false, fails: f, passed: j.filter((r) => r.passed), unknown: rows.filter(isUnknown), score: j.length ? scoreOf(j) : null, shots }
+    return { ...THANK_YOU, page: undefined, rows, blind: false, fails: f, passed: j.filter((r) => r.passed), unknown: rows.filter((r) => isUnknown(r) && !r.check), check: rows.filter((r) => r.check), score: j.length ? scoreOf(j) : null, shots }
   }, [ty])
   const tabAreas = thank ? [...areas, thank] : areas
 
@@ -235,7 +235,7 @@ function ReportView({ data, id, reload }: { data: Report; id: string; reload: ()
 
 /* ── overview ───────────────────────────────────────────────────────────── */
 
-type AreaSummary = { id: Area; label: string; tab: string; blurb: string; blind: boolean; rows: Row[]; fails: Row[]; passed: Row[]; unknown: Row[]; score: number | null; page?: Page; shots?: Shot[] }
+type AreaSummary = { id: Area; label: string; tab: string; blurb: string; blind: boolean; rows: Row[]; fails: Row[]; passed: Row[]; unknown: Row[]; check?: Row[]; score: number | null; page?: Page; shots?: Shot[] }
 
 function Overview({ host, total, fails, est, score, areas, go }: { host: string; total: number; fails: Row[]; est: number | null; score: number; areas: AreaSummary[]; go: (t: Tab, id?: string) => void }) {
   const quick = fails.filter((r) => r.checkpoint?.priority === 'High' && r.checkpoint?.difficulty === 'Easy').length
@@ -511,6 +511,11 @@ function AreaView({ area, device, setDevice, focus, reportId, rescansLeft, reloa
             <Finding key={r.ruleId} r={r} kind="fail" n={num.get(r.ruleId)!} open={open.has(r.ruleId)} active={selected === r.ruleId}
               onToggle={() => { toggle(r.ruleId); pick(r.ruleId, 'list') }} />
           ))}
+          {/* paid report: our two judges disagreed. Shown, but out of the score and the issue count */}
+          {(area.check || []).length > 0 && <p className="pt-2 text-[13px] text-[var(--text-muted)]">Worth checking: our two independent checks disagreed on these, so they are not counted in your score. Take a quick look yourself.</p>}
+          {(area.check || []).map((r) => (
+            <Finding key={r.ruleId} r={r} kind="check" open={open.has(r.ruleId)} active={selected === r.ruleId} onToggle={() => { toggle(r.ruleId); pick(r.ruleId, 'list') }} />
+          ))}
           {area.passed.map((r) => (
             <Finding key={r.ruleId} r={r} kind="pass" open={open.has(r.ruleId)} active={selected === r.ruleId} onToggle={() => { toggle(r.ruleId); pick(r.ruleId, 'list') }} />
           ))}
@@ -579,11 +584,12 @@ function FlowShots({ shots, device, wanted, label, num, selected, onPin, scrollR
   )
 }
 
-function Finding({ r, n, kind, open, active, onToggle }: { r: Row; n?: number; kind: 'fail' | 'pass' | 'unknown'; open: boolean; active: boolean; onToggle: () => void }) {
+function Finding({ r, n, kind, open, active, onToggle }: { r: Row; n?: number; kind: 'fail' | 'pass' | 'unknown' | 'check'; open: boolean; active: boolean; onToggle: () => void }) {
   const t = kind === 'pass' ? 'pass' : 'fail'
+  const muted = kind === 'unknown' || kind === 'check'
   return (
-    <div id={`f-${r.ruleId}`} className={`scroll-mt-6 rounded-[16px] border px-4 transition-colors ${active || open ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)]' : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'}`}
-      style={{ ['--result-fg' as string]: `var(--result-${t}-fg)`, ['--result-bg' as string]: kind === 'unknown' ? 'var(--surface-muted)' : `var(--result-${t}-bg)` }}>
+    <div id={`f-${r.ruleId}`} className={`scroll-mt-6 rounded-[16px] border px-4 transition-colors ${kind === 'check' ? 'border-dashed ' : ''}${active || open ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)]' : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'}`}
+      style={{ ['--result-fg' as string]: `var(--result-${t}-fg)`, ['--result-bg' as string]: muted ? 'var(--surface-muted)' : `var(--result-${t}-bg)` }}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 py-4 text-left">
         {kind === 'fail' ? <Num n={n!} /> : kind === 'pass' ? <Pass /> : <Unknown />}
         <span className="min-w-0 flex-1">
@@ -595,10 +601,18 @@ function Finding({ r, n, kind, open, active, onToggle }: { r: Row; n?: number; k
       {open && (
         <div className="border-t border-[var(--border)] pb-4 pt-4">
           <div className="flex flex-col gap-4 rounded-[12px] bg-[var(--result-bg)] p-5">
-            <div className="flex flex-col gap-1.5">
-              <p className="font-[family-name:var(--font-display)] text-[17px] font-bold" style={{ color: kind === 'unknown' ? 'var(--text-muted)' : 'var(--result-fg)' }}>{kind === 'unknown' ? 'Why we could not check it:' : 'What we saw:'}</p>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]">{r.reason}</p>
-            </div>
+            {kind === 'check' && r.first && r.second ? (
+              <div className="flex flex-col gap-3">
+                <p className="font-[family-name:var(--font-display)] text-[17px] font-bold text-[var(--text-muted)]">Our two checks disagreed:</p>
+                <p className="text-sm leading-relaxed text-[var(--text)]"><b>One check</b> ({r.first.answer === 'pass' ? 'looks fine' : 'needs fixing'}): {r.first.reason}</p>
+                <p className="text-sm leading-relaxed text-[var(--text)]"><b>The other</b> ({r.second.answer === 'pass' ? 'looks fine' : 'needs fixing'}): {r.second.reason}</p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <p className="font-[family-name:var(--font-display)] text-[17px] font-bold" style={{ color: muted ? 'var(--text-muted)' : 'var(--result-fg)' }}>{muted ? 'Why we could not check it:' : 'What we saw:'}</p>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]">{r.reason}</p>
+              </div>
+            )}
             {r.checkpoint && kind !== 'unknown' && <CheckpointResultBody checkpoint={r.checkpoint} passed={kind === 'pass'} />}
           </div>
           <FlagWrong r={r} verdict={kind} />

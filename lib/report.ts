@@ -11,6 +11,10 @@ export type ScanResult = {
   status?: 'pass' | 'fail' | 'na' | 'unknown'
   /** Shopify does it by default: counted as passed, shown as one grouped line */
   coveredByShopify?: boolean
+  /** paid report: the two judges disagreed. status is 'unknown' (out of the score); shown as "Worth checking" */
+  check?: boolean
+  first?: { answer: 'pass' | 'fail'; reason: string }
+  second?: { answer: 'pass' | 'fail' | 'na' | 'unknown'; reason: string }
   /** shown in the free scan (Airtable "Free scan"); the others are counted and locked */
   freeScan?: boolean
   checkpoint?: {

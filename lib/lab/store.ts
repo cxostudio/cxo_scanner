@@ -49,7 +49,7 @@ export type LabScan = {
   cartKind?: string
   shopify: boolean
   checkpoints: LabCheckpoint[]
-  answers: { id: string; answer: LabAnswer; reason: string; coveredByShopify?: boolean; rule?: string; seen?: string[]; by?: string }[]
+  answers: { id: string; answer: LabAnswer; reason: string; coveredByShopify?: boolean; rule?: string; seen?: string[]; by?: string; check?: boolean; first?: { answer: string; reason: string }; second?: { answer: string; reason: string } }[]
   images: { label: string; file: string; role?: ImageRole }[]
   /** The checkpoints as judged (full definitions), for re-judging when Airtable is unreachable. */
   rules?: ScanRule[]
@@ -60,6 +60,8 @@ export type LabScan = {
   history?: { judgedAt: string; model?: string; answers: LabScan['answers'] }[]
   /** Where the scan came from: a test scan, a customer's free scan, or one page of a paid report. Missing = test. */
   source?: LabSource
+  /** What the AI judging of this scan cost (both judges on paid reports), in USD. */
+  costUsd?: number
   /** Customer scans: the scan id (free scan) or report page id (report_<order>__<page>), to open the live result. */
   scanRef?: string
 }
@@ -111,7 +113,7 @@ async function bucket() {
 const safeId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80)
 
 /** Keep one test scan: screenshots, the rest of the evidence, checkpoints with their definitions, the answers. */
-export async function saveTestScan(input: { id: string; url: string; email: string; niche: string; model?: string; rules: ScanRule[]; results: V2Row[]; evidence: Evidence; source?: LabSource; scanRef?: string }) {
+export async function saveTestScan(input: { id: string; url: string; email: string; niche: string; model?: string; rules: ScanRule[]; results: V2Row[]; evidence: Evidence; source?: LabSource; scanRef?: string; costUsd?: number }) {
   const store = await bucket()
   const id = safeId(input.id) || `scan-${Date.now()}`
   const ev = input.evidence
@@ -158,6 +160,7 @@ export async function saveTestScan(input: { id: string; url: string; email: stri
     model: input.model,
     source: input.source || 'test',
     scanRef: input.scanRef,
+    costUsd: input.costUsd,
   }
   await writeVersion(store, `scans/${id}/meta`, meta)
   // a re-scan of the same scan id: remove the previous screenshots (labels are kept)
@@ -181,7 +184,8 @@ const toCheckpoint = (r: ScanRule): LabCheckpoint => ({
   area: r.area,
   method: r.method,
 })
-const toAnswers = (results: V2Row[]): LabScan['answers'] => results.map((r) => ({ id: r.ruleId, answer: r.status, reason: r.reason, coveredByShopify: r.coveredByShopify, rule: r.rule, seen: r.seen, by: r.by }))
+// check / first / second: the paid report's second judge (what it said, and whether the two disagreed)
+const toAnswers = (results: V2Row[]): LabScan['answers'] => results.map((r) => ({ id: r.ruleId, answer: r.status, reason: r.reason, coveredByShopify: r.coveredByShopify, rule: r.rule, seen: r.seen, by: r.by, check: r.check, first: r.first, second: r.second }))
 
 async function upload(store: Awaited<ReturnType<typeof bucket>>, path: string, data: unknown) {
   const { error } = await store.upload(path, JSON.stringify(data), { contentType: 'application/json', upsert: true, cacheControl: '0' })

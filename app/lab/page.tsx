@@ -8,7 +8,7 @@ import { api } from '@/lib/base'
 import { MIN_LABELS, TARGET, VERDICT_LABEL, type Verdict } from '@/lib/lab/verdict'
 
 type Source = 'test' | 'free' | 'report'
-type ScanRow = { id: string; url: string; createdAt: string; niche: string; checkpoints: number; labelled: number; source?: Source; live?: string; email?: string; revenue?: string; fails?: number }
+type ScanRow = { id: string; url: string; createdAt: string; niche: string; checkpoints: number; labelled: number; source?: Source; live?: string; email?: string; revenue?: string; fails?: number; checks?: number; costUsd?: number }
 const SOURCES: { id: Source; label: string; empty: string }[] = [
   { id: 'test', label: 'Test scans', empty: 'No test scans yet.' },
   { id: 'free', label: 'Free scans', empty: 'No customer free scans yet. Every free scan run on cxo.studio lands here.' },
@@ -224,7 +224,8 @@ export default function LabHome() {
                           </Link>
                           {tab !== 'test' && s.email && <span className="truncate text-sm text-[var(--text-muted)]">{s.email}{s.revenue ? ` · ${s.revenue}` : ''}</span>}
                           <span className="text-sm text-[var(--text-muted)]">{s.niche}</span>
-                          {typeof s.fails === 'number' && tab !== 'test' && <span className="text-sm text-[var(--text-muted)]">{s.fails} issues</span>}
+                          {typeof s.fails === 'number' && tab !== 'test' && <span className="text-sm text-[var(--text-muted)]">{s.fails} issues{s.checks ? ` · ${s.checks} disagreements` : ''}</span>}
+                          {typeof s.costUsd === 'number' && s.costUsd > 0 && <span className="text-sm text-[var(--text-muted)]">${s.costUsd.toFixed(2)}</span>}
                           <span className="text-sm text-[var(--text-muted)]">{new Date(s.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                           {s.live && <a href={s.live} target="_blank" rel="noreferrer" className="text-sm text-[var(--text-muted)] underline">What they saw ↗</a>}
                           <Link href={`/lab/${s.id}${q}`} className="rounded-[var(--radius-pill)] px-2.5 py-0.5 text-xs font-semibold" style={{ background: done ? 'var(--result-pass-bg)' : 'var(--surface-muted)', color: done ? 'var(--result-pass-fg)' : 'var(--text-muted)' }}>

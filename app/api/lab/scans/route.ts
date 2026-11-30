@@ -82,6 +82,8 @@ export async function GET(req: NextRequest) {
           email: link?.email,
           revenue: link?.revenue,
           fails: scan.answers.filter((a) => a.answer === 'fail').length,
+          checks: scan.answers.filter((a) => a.check).length,
+          costUsd: scan.costUsd,
         }
       }),
       // every note, for the definition fixes
