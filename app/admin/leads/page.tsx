@@ -188,9 +188,10 @@ export default function LeadsPage() {
     <main className="min-h-screen bg-[var(--bg)] px-[var(--gutter)] py-10 font-[family-name:var(--font-body)] text-[var(--text)]">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
         <header className="flex flex-col gap-2">
-          <Link href={`/lab${q}`} className="text-sm text-[var(--text-muted)] hover:underline">
-            ← Lab
-          </Link>
+          <span className="flex gap-4 text-sm text-[var(--text-muted)]">
+            <Link href={`/lab${q}`} className="hover:underline">← Lab</Link>
+            <Link href={`/admin/prospects${q}`} className="hover:underline">Prospects (outbound) →</Link>
+          </span>
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.02em]">Leads</h1>
           <p className="max-w-[680px] text-sm leading-relaxed text-[var(--text-muted)]">
             Everyone who went through cxo.studio/start, newest first, with their free scan. Leak is a 10% conversion lift on the revenue they gave. Worth a call: asked for one, or over €10k a month with a score under 80, and not contacted yet.

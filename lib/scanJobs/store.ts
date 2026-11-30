@@ -33,6 +33,8 @@ export type ScanJob = {
     // background scans
     bg?: boolean; ip?: string; role?: string; judge?: boolean; scanUrl?: string; resolvedFrom?: string; resolvedHow?: string
     timing?: Record<string, unknown>
+    // outbound prospects (lib/prospects.ts): scanned by us, no email, nothing sent
+    prospect?: boolean; name?: string
   } | null
   origin: string | null
   status: JobStatus

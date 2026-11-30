@@ -3,7 +3,7 @@
 // booking and come back in the Cal.com webhook (app/api/cal/webhook), so every booking says where it came from.
 export const CAL_URL = 'https://cal.com/louis-grommen/30min'
 
-export type CallSource = 'free-scan' | 'report' | 'email-results' | 'email-call1' | 'email-call2' | 'reminder' | 'admin' | 'site'
+export type CallSource = 'free-scan' | 'report' | 'email-results' | 'email-call1' | 'email-call2' | 'reminder' | 'admin' | 'site' | 'prospect'
 
 export function callLink(opts: { source: CallSource; email?: string | null; name?: string | null; store?: string | null; locale?: string | null } = { source: 'site' }): string {
   const u = new URL(`https://cxo.studio${opts.locale === 'fr' ? '/fr' : ''}/call`)
