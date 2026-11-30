@@ -1,12 +1,12 @@
 // Lab: every labelled checkpoint where you, the scanner and the second judge don't all agree.
 import { NextRequest, NextResponse } from 'next/server'
-import { getLabels, getTestScan, labAllowed, listTestScans } from '@/lib/lab/store'
+import { getDecisions, getLabels, getTestScan, labAllowed, listTestScans, type LabDecision } from '@/lib/lab/store'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
 export const maxDuration = 60
 
-export type Dispute = { scan: string; url: string; source?: string; id: string; title: string; you: string; scanner: string; second: string; scannerReason: string; secondReason: string; kind: 'you-vs-both' | 'scanner-wrong' | 'second-wrong' | 'all-differ' }
+export type Dispute = { scan: string; url: string; source?: string; id: string; title: string; you: string; scanner: string; second: string; scannerReason: string; secondReason: string; kind: 'you-vs-both' | 'scanner-wrong' | 'second-wrong' | 'all-differ'; decided?: { winner: string; why: string } }
 
 export async function GET(req: NextRequest) {
   if (!labAllowed(req.nextUrl.searchParams.get('key'))) return NextResponse.json({ error: 'Not allowed' }, { status: 403 })
@@ -28,6 +28,10 @@ export async function GET(req: NextRequest) {
         }
       }
     }
+    // settled ones: who won and why (the label already follows the decision)
+    const decisions = new Map<string, LabDecision[]>()
+    await Promise.all([...new Set(out.map((d) => d.id))].map(async (id) => decisions.set(id, await getDecisions(id).catch(() => []))))
+    for (const d of out) { const x = decisions.get(d.id)?.find((y) => y.scan === d.scan); if (x) d.decided = { winner: x.winner, why: x.why } }
     // you against both judges first: either your label slipped, or the rule says something else than you mean
     const order = { 'you-vs-both': 0, 'all-differ': 1, 'scanner-wrong': 2, 'second-wrong': 3 } as const
     out.sort((x, y) => order[x.kind] - order[y.kind] || x.title.localeCompare(y.title))

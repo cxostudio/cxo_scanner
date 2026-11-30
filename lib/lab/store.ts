@@ -274,6 +274,19 @@ export async function saveRejudge(scan: LabScan, input: { rules: ScanRule[]; res
   return next
 }
 
+/** A decision on a dispute (/lab/disputes): who was right and why. Kept per checkpoint: the material for
+ *  rewriting its rule in Airtable. */
+export type LabDecision = { scan: string; url: string; you: string; scanner: string; second: string; winner: 'you' | 'scanner' | 'second'; answer: string; why: string; at: string }
+
+export async function getDecisions(checkpointId: string): Promise<LabDecision[]> {
+  return (await readLatest<LabDecision[]>(`decisions/${safeId(checkpointId)}`, `decisions/${safeId(checkpointId)}.json`)) || []
+}
+
+export async function addDecision(checkpointId: string, d: LabDecision) {
+  const list = (await getDecisions(checkpointId)).filter((x) => x.scan !== d.scan)
+  await writeVersion(await bucket(), `decisions/${safeId(checkpointId)}`, [...list, d])
+}
+
 /** The second judge's answers for a scan (lib/lab/referee.ts, lib/fullReport/referee.ts), merged into its answers. */
 export async function saveSecond(id: string, second: Record<string, { answer: string; reason: string }>, costUsd: number, model?: string) {
   const scan = await getTestScan(id)

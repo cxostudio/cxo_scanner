@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '@/lib/base'
 
-type Dispute = { scan: string; url: string; source?: string; id: string; title: string; you: string; scanner: string; second: string; scannerReason: string; secondReason: string; kind: 'you-vs-both' | 'scanner-wrong' | 'second-wrong' | 'all-differ' }
+type Dispute = { scan: string; url: string; source?: string; id: string; title: string; you: string; scanner: string; second: string; scannerReason: string; secondReason: string; kind: 'you-vs-both' | 'scanner-wrong' | 'second-wrong' | 'all-differ'; decided?: { winner: string; why: string } }
 const WORD: Record<string, string> = { pass: 'Pass', fail: 'Fail', na: 'Not relevant', unknown: "Couldn't check" }
 const KIND: Record<Dispute['kind'], { label: string; note: string }> = {
   'you-vs-both': { label: 'You against both judges', note: 'Both AIs agree and you don\'t: check your label, or the rule says something other than what you mean.' },
@@ -15,6 +15,35 @@ const KIND: Record<Dispute['kind'], { label: string; note: string }> = {
   'scanner-wrong': { label: 'Scanner wrong, second judge right', note: 'The scanner is the odd one out: these are what to fix (rule, evidence or model).' },
   'second-wrong': { label: 'Second judge wrong', note: 'You and the scanner agree. Nothing to fix in the scan; shows where the second judge is less reliable.' },
 }
+const WINNER: Record<string, string> = { you: 'you were right', scanner: 'scanner right', second: 'second judge right' }
+
+/** Who was right, and why in one line: the label follows, the why feeds the rule rewrite. */
+function Decide({ d, k, onDone }: { d: Dispute; k: string; onDone: (winner: string, why: string) => void }) {
+  const [why, setWhy] = useState('')
+  const [state, setState] = useState('')
+  const pick = async (winner: 'you' | 'scanner' | 'second') => {
+    setState('saving')
+    const r = await fetch(api(`/lab/decide${k ? `?key=${encodeURIComponent(k)}` : ''}`), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scan: d.scan, checkpoint: d.id, winner, why }) })
+    const res = await r.json().catch(() => ({}))
+    if (!r.ok) return setState(res.error || 'Not saved')
+    onDone(winner, why.trim())
+  }
+  const opts: { w: 'you' | 'scanner' | 'second'; label: string; show: boolean }[] = [
+    { w: 'you', label: 'I was right', show: true },
+    { w: 'scanner', label: `Scanner right (${WORD[d.scanner] || d.scanner})`, show: d.scanner !== d.you },
+    { w: 'second', label: `Second judge right (${WORD[d.second] || d.second})`, show: d.second !== d.you && d.second !== d.scanner },
+  ]
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2">
+      <input value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why, in one line (feeds the rule rewrite)" className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm" />
+      {opts.filter((o) => o.show).map((o) => (
+        <button key={o.w} type="button" disabled={state === 'saving'} onClick={() => pick(o.w)} className="cxo-btn cxo-btn-ghost">{o.label}</button>
+      ))}
+      {state && state !== 'saving' && <span className="text-xs text-[var(--result-fail-fg)]">{state}</span>}
+    </div>
+  )
+}
+
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 
 export default function Disputes() {
@@ -29,7 +58,9 @@ export default function Disputes() {
       .catch((e) => setError(String(e.message || e)))
   }, [])
   const q = key ? `?key=${encodeURIComponent(key)}` : ''
-  const groups = useMemo(() => (Object.keys(KIND) as Dispute['kind'][]).map((k) => ({ k, rows: (data?.disputes || []).filter((d) => d.kind === k) })).filter((g) => g.rows.length), [data])
+  const open = useMemo(() => (data?.disputes || []).filter((d) => !d.decided), [data])
+  const settled = useMemo(() => (data?.disputes || []).filter((d) => d.decided), [data])
+  const groups = useMemo(() => (Object.keys(KIND) as Dispute['kind'][]).map((k) => ({ k, rows: open.filter((d) => d.kind === k) })).filter((g) => g.rows.length), [open])
   // per checkpoint: how often the scanner is the odd one out (the ones to fix first)
   const worst = useMemo(() => {
     const m = new Map<string, { title: string; n: number }>()
@@ -72,11 +103,20 @@ export default function Disputes() {
                   </div>
                   <p className="text-sm leading-relaxed text-[var(--text-muted)]">Scanner: {d.scannerReason}</p>
                   <p className="text-sm leading-relaxed text-[var(--text-muted)]">Second judge: {d.secondReason}</p>
+                  <Decide d={d} k={key} onDone={(winner, why) => setData((x) => x && { ...x, disputes: x.disputes.map((y) => (y.scan === d.scan && y.id === d.id ? { ...y, decided: { winner, why } } : y)) })} />
                 </div>
               ))}
             </div>
           </section>
         ))}
+        {settled.length > 0 && (
+          <details className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4">
+            <summary className="cursor-pointer text-sm font-semibold">Settled ({settled.length})</summary>
+            <ul className="mt-3 flex flex-col gap-2 text-sm text-[var(--text-muted)]">
+              {settled.map((d) => <li key={`${d.scan}-${d.id}`}><b className="text-[var(--text)]">{d.title}</b> · {host(d.url)} · {WINNER[d.decided!.winner]}{d.decided!.why ? `: ${d.decided!.why}` : ''}</li>)}
+            </ul>
+          </details>
+        )}
       </div>
     </main>
   )
