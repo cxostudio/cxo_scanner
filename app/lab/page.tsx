@@ -168,6 +168,26 @@ export default function LabHome() {
             <button type="button" className="cxo-btn cxo-btn-ghost" disabled={rejudge.busy || !data?.scans.length} onClick={runRejudge}>
               {rejudge.busy ? 'Re-judging…' : 'Re-judge all with current definitions'}
             </button>
+            {/* the second judge on every labelled scan that has none yet, one scan per request */}
+            <button type="button" className="cxo-btn cxo-btn-ghost" disabled={rejudge.busy} onClick={async () => {
+              const kq = key ? `key=${encodeURIComponent(key)}` : ''
+              setRejudge({ busy: true, note: 'Looking for labelled scans without a second opinion…' })
+              try {
+                const t = await (await fetch(api(`/lab/referee${kq ? `?${kq}` : ''}`))).json()
+                const todo: string[] = t.todo || []
+                let cost = 0, dis = 0, done = 0
+                for (const id of todo) {
+                  setRejudge({ busy: true, note: `Second judge: ${done + 1} of ${todo.length}…` })
+                  const r = await fetch(api(`/lab/referee?id=${encodeURIComponent(id)}${kq ? `&${kq}` : ''}`), { method: 'POST' })
+                  const d = await r.json().catch(() => ({}))
+                  if (r.ok) { done++; cost += Number(d.costUsd || 0); dis += Number(d.disagreements || 0) }
+                }
+                setRejudge({ busy: false, note: todo.length ? `Second opinion on ${done} of ${todo.length} scans: ${dis} disagreements with the scanner, $${cost.toFixed(2)}. See Disputes.` : 'Every labelled scan already has a second opinion.' })
+              } catch (e) { setRejudge({ busy: false, note: `Failed: ${(e as Error).message}` }) }
+            }}>
+              Second opinion on labelled scans
+            </button>
+            <Link href={`/lab/disputes${q}`} className="cxo-btn cxo-btn-ghost">Disputes →</Link>
           </div>
           {rejudge.note && <p className="text-sm text-[var(--text-muted)]">{rejudge.note}</p>}
           <form onSubmit={startScan} className="mt-2 flex flex-wrap gap-2">

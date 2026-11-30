@@ -2,7 +2,7 @@
 // SCAN_REFEREE_MODEL) judges the same AI checkpoints again, on the evidence saved in the lab. Where the
 // two say the opposite (pass vs fail), the report shows "Worth checking" and leaves it out of the score.
 // Runs in the page's second step (lib/fullReport/run.ts locatePage), next to the pins, with its own time cap.
-import { getTestScan, loadEvidence } from '@/lib/lab/store'
+import { getTestScan, loadEvidence, saveSecond } from '@/lib/lab/store'
 import { judge, REFEREE_MODEL } from '@/lib/scanV2/judge'
 import type { Rule } from '@/lib/scanV2/judge'
 
@@ -22,6 +22,8 @@ export async function refereeResults<T extends Row>(scanId: string, results: T[]
   if (!rules.length) return null
   const { verdicts, usage } = await judge(ev, rules, apiKey, { model: REFEREE_MODEL(), verify: false })
   const second = new Map(verdicts.map((v) => [v.id, v]))
+  // the same second opinions in the lab, for labelling (shown only after you label)
+  await saveSecond(scan.id, Object.fromEntries(verdicts.filter((v) => v.answer !== 'unknown').map((v) => [v.id, { answer: v.answer, reason: v.evidence }])), usage.costUsd, REFEREE_MODEL()).catch((e) => console.warn('[report] second opinions not saved to the lab', e))
   let disagreements = 0
   const out = results.map((r) => {
     const v = second.get(r.ruleId)

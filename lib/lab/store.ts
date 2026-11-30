@@ -60,8 +60,12 @@ export type LabScan = {
   history?: { judgedAt: string; model?: string; answers: LabScan['answers'] }[]
   /** Where the scan came from: a test scan, a customer's free scan, or one page of a paid report. Missing = test. */
   source?: LabSource
-  /** What the AI judging of this scan cost (both judges on paid reports), in USD. */
+  /** What the AI judging of this scan cost, in USD. */
   costUsd?: number
+  /** Second judge (referee): when it ran, which model, what it cost. Its answers sit in answers[].second. */
+  secondAt?: string
+  secondModel?: string
+  secondCostUsd?: number
   /** Customer scans: the scan id (free scan) or report page id (report_<order>__<page>), to open the live result. */
   scanRef?: string
 }
@@ -259,13 +263,29 @@ export async function saveRejudge(scan: LabScan, input: { rules: ScanRule[]; res
     ...scan,
     niche: input.niche,
     checkpoints: input.rules.map(toCheckpoint),
-    answers: toAnswers(input.results),
+    // the second judge's opinions don't change when the scanner re-judges: keep them
+    answers: toAnswers(input.results).map((x) => { const prev = scan.answers.find((p) => p.id === x.id)?.second; return prev ? { ...x, second: prev } : x }),
     rules: input.rules,
     history: [...(scan.history || []), { judgedAt: scan.judgedAt || scan.createdAt, model: scan.model, answers: scan.answers }].slice(-10),
     judgedAt: new Date().toISOString(),
     model: input.model,
   }
   await writeVersion(store, `scans/${scan.id}/meta`, next)
+  return next
+}
+
+/** The second judge's answers for a scan (lib/lab/referee.ts, lib/fullReport/referee.ts), merged into its answers. */
+export async function saveSecond(id: string, second: Record<string, { answer: string; reason: string }>, costUsd: number, model?: string) {
+  const scan = await getTestScan(id)
+  if (!scan) return null
+  const next: LabScan = {
+    ...scan,
+    answers: scan.answers.map((a) => (second[a.id] ? { ...a, second: second[a.id] } : a)),
+    secondAt: new Date().toISOString(),
+    secondModel: model,
+    secondCostUsd: costUsd,
+  }
+  await writeVersion(await bucket(), `scans/${scan.id}/meta`, next)
   return next
 }
 

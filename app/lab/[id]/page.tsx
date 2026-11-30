@@ -13,7 +13,7 @@ import { api } from '@/lib/base'
 
 type Label = 'pass' | 'fail' | 'na' | 'skip'
 type Checkpoint = { id: string; title: string; blindCheck?: boolean; status?: string; device?: string; pass?: string; fail?: string; na?: string; nicheNotes?: string; pageTypeIds?: string[]; area?: string; method?: string; skip?: 'measured' | 'niche' }
-type Answer = { id: string; answer: string; reason: string; coveredByShopify?: boolean; rule?: string; seen?: string[]; by?: string }
+type Answer = { id: string; answer: string; reason: string; coveredByShopify?: boolean; rule?: string; seen?: string[]; by?: string; second?: { answer: string; reason: string } }
 type Scan = {
   id: string
   url: string
@@ -22,6 +22,8 @@ type Scan = {
   shopify: boolean
   checkpoints: Checkpoint[]
   answers?: Answer[]
+  /** the second judge already ran on this scan (its answers show in Compare only) */
+  secondAt?: string
   images: { label: string; url: string }[]
   labels: Record<string, Label>
   notes?: Record<string, string>
@@ -66,6 +68,7 @@ export default function LabScan({ params }: { params: { id: string } }) {
   const [i, setI] = useState(0)
   const [tab, setTab] = useState<Tab>('desktop')
   const [compare, setCompare] = useState(false)
+  const [second, setSecond] = useState('')
   const [mode, setMode] = useState<LabelMode>('review')
   const [modes, setModes] = useState<Record<string, LabelMode>>({})
   const [disagree, setDisagree] = useState(false)
@@ -312,6 +315,18 @@ export default function LabScan({ params }: { params: { id: string } }) {
           </div>
         )}
         <span className="w-16 text-xs text-[var(--text-muted)]">{saved === 'saving' ? 'Saving…' : saved === 'saved' ? 'Saved' : saved === 'error' ? 'Not saved' : ''}</span>
+        {compare && (
+          <button type="button" className="cxo-btn cxo-btn-ghost" disabled={second === 'running'} onClick={async () => {
+            setSecond('running')
+            const r = await fetch(api(`/lab/referee?id=${encodeURIComponent(scan.id)}${key ? `&key=${encodeURIComponent(key)}` : ''}`), { method: 'POST' })
+            const d = await r.json().catch(() => ({}))
+            setSecond(r.ok ? `Done: ${d.disagreements} disagree with the scanner, $${Number(d.costUsd || 0).toFixed(2)}` : `Failed: ${d.error || r.status}`)
+            if (r.ok) await load(true, key, true)
+          }}>
+            {second === 'running' ? 'Second judge running…' : scan.secondAt ? 'Run the second judge again' : 'Get a second opinion'}
+          </button>
+        )}
+        {compare && second && second !== 'running' && <span className="text-xs text-[var(--text-muted)]">{second}</span>}
         {compare ? (
           <button type="button" className="cxo-btn cxo-btn-ghost" onClick={() => setCompare(false)}>Back to labelling</button>
         ) : (
@@ -467,7 +482,9 @@ function Compare({ scan, labels, notes }: { scan: Scan; labels: Record<string, L
     const a = answers.get(cp.id)
     const you = labels[cp.id]
     const ai = a?.answer || 'unknown'
-    const state = !you || you === 'skip' || ai === 'unknown' ? 'open' : ai === you ? 'agree' : 'disagree'
+    const second = a?.second?.answer
+    // with a second opinion: all three agree, or it is a dispute (whoever is the odd one out)
+    const state = !you || you === 'skip' || ai === 'unknown' ? 'open' : ai === you && (!second || second === you) ? 'agree' : 'disagree'
     return { cp, a, you, ai, state }
   })
   const order = { disagree: 0, open: 1, agree: 2 } as const
@@ -493,10 +510,12 @@ function Compare({ scan, labels, notes }: { scan: Scan; labels: Record<string, L
               <span className="text-xs text-[var(--text-muted)]">{cp.status}</span>
               <span className="text-sm">
                 you: <b>{you ? WORD[you] : '·'}</b> · scanner: <b>{WORD[ai] || ai}</b>
+                {a?.second ? <> · second judge: <b>{WORD[a.second.answer] || a.second.answer}</b></> : null}
                 {a?.coveredByShopify ? ' (Shopify default)' : ''}
               </span>
             </div>
             {a?.reason && <p className="text-sm leading-relaxed text-[var(--text-muted)]">{a.reason}</p>}
+            {a?.second && a.second.answer !== ai && <p className="text-sm leading-relaxed text-[var(--text-muted)]">Second judge: {a.second.reason}</p>}
             <Trace a={a} />
             {notes[cp.id] && <p className="text-sm leading-relaxed text-[var(--text)]">Your note: {notes[cp.id]}</p>}
           </div>
