@@ -1,7 +1,7 @@
 // npm run env:check: compares your .env.local with .env.example. Prints names only, never values.
 import { readFileSync, existsSync } from 'fs'
 
-const REQUIRED = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'API_URL', 'API_KEY', 'OPENROUTER_API_KEY', 'PAGESPEED_API_KEY']
+const REQUIRED = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'API_KEY', 'OPENROUTER_API_KEY', 'PAGESPEED_API_KEY']
 const parse = (f) => Object.fromEntries(readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#') && l.includes('=')).map((l) => { const i = l.indexOf('='); return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^"|"$/g, '')] }))
 const expected = Object.keys(parse('.env.example'))
 if (!existsSync('.env.local')) { console.log('No .env.local yet. Run: npm run env:pull'); process.exit(1) }
