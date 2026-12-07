@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "env:pull": "vercel env pull .env.local --environment=preview --yes",
+    "env:check": "node scripts/env-check.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.2",
