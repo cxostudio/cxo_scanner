@@ -10,7 +10,7 @@ export function middleware(req: NextRequest) {
   if (!origin || !ALLOWED.some((r) => r.test(origin))) return NextResponse.next();
   const headers = {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
