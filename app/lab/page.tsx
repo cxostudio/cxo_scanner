@@ -188,6 +188,18 @@ export default function LabHome() {
               Second opinion on labelled scans
             </button>
             <Link href={`/lab/disputes${q}`} className="cxo-btn cxo-btn-ghost">Disputes →</Link>
+            {/* accuracy, verdict and written lessons onto every checkpoint in Airtable (also runs daily) */}
+            <button type="button" className="cxo-btn cxo-btn-ghost" disabled={rejudge.busy} onClick={async () => {
+              setRejudge({ busy: true, note: 'Writing the lab numbers and lessons to Airtable…' })
+              try {
+                const r = await fetch(api(`/lab/sync${q}`), { method: 'POST' })
+                const d = await r.json().catch(() => ({}))
+                if (!r.ok) throw new Error(d.error || String(r.status))
+                setRejudge({ busy: false, note: `Airtable updated: ${d.checkpointsWritten} checkpoints, ${d.withLessons} with lessons, from ${d.labelledScans} labelled scans.${d.failed?.length ? ` ${d.failed.length} batches failed.` : ''}` })
+              } catch (e) { setRejudge({ busy: false, note: `Sync failed: ${(e as Error).message}` }) }
+            }}>
+              Sync to Airtable
+            </button>
           </div>
           {rejudge.note && <p className="text-sm text-[var(--text-muted)]">{rejudge.note}</p>}
           <form onSubmit={startScan} className="mt-2 flex flex-wrap gap-2">

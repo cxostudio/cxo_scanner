@@ -1,0 +1,37 @@
+name: Scanner knowledge snapshot
+
+# Every day: write the lab's numbers and lessons to Airtable, then save rules, accuracy, lessons and
+# labels to knowledge/ in this repo, so the scanner's knowledge is owned, versioned and diffable.
+# Needs the repo secret CRON_SECRET (same value as in Vercel).
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync lab to Airtable
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -sS --fail-with-body --max-time 300 -X POST -H "Authorization: Bearer $CRON_SECRET" https://cxo.studio/scan/api/lab/sync | head -c 1000; echo
+      - name: Export snapshot
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -sS --fail-with-body --max-time 300 -H "Authorization: Bearer $CRON_SECRET" https://cxo.studio/scan/api/lab/export -o /tmp/snapshot.json
+          python3 scripts/knowledge/split.py /tmp/snapshot.json knowledge
+      - name: Commit if anything changed
+        run: |
+          git config user.name "cxo-knowledge-bot"
+          git config user.email "info@cxo.studio"
+          git add knowledge
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "knowledge: snapshot $(date -u +%Y-%m-%d)"
+          git push

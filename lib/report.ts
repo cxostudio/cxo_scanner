@@ -59,11 +59,21 @@ export function lever(r: ScanResult): Lever {
   return 'addtocart'
 }
 
-/** 0-100. High-priority checks count double. */
+/** Too many checks came back "couldn't check" (a model or capture failure): a score built on the
+ *  few that ran would be inflated, so none is shown and Louis is alerted. */
+export function lowCoverage(results: { status?: string }[]): boolean {
+  const unknown = results.filter((r) => r.status === 'unknown').length
+  return results.length >= 10 && unknown / results.length > 0.2
+}
+
+/** 0-100, high-priority checks count double. "Not relevant" and "couldn't check" are left out: they were
+ *  never a pass, and counting them as one inflated the score (allbirds 91, skims 100 on 8 checks). */
 export function scoreOf(results: ScanResult[]): number {
   let got = 0
   let max = 0
   for (const r of results) {
+    const st = (r as ScanResult & { status?: string }).status
+    if (st === 'na' || st === 'unknown') continue
     const w = r.checkpoint?.priority === 'High' ? 2 : 1
     max += w
     if (r.passed) got += w

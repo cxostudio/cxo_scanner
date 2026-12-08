@@ -15,7 +15,7 @@ import { estimate, eur, type Estimate } from '@/lib/estimate'
 import { useOffer } from '../components/useOffer'
 import { Segmented } from '../components/Segmented'
 import { PageView, LoadingPill, Num, Pass, MonitorIcon, PhoneIcon, type Device, type Located, type LocateState } from '../components/PinnedPage'
-import { isQualified, lever, scoreOf, effortLabel, LEVERS, TONE, toneOf, type ScanResult } from '@/lib/report'
+import { isQualified, lever, lowCoverage, scoreOf, effortLabel, LEVERS, TONE, toneOf, type ScanResult } from '@/lib/report'
 import { callLink } from '@/lib/call'
 
 // Calendly once available; until then the existing booking form (same as YourPath)
@@ -267,7 +267,8 @@ function ResultsView() {
           : [...[...fails, ...locked].sort((a, b) => rank(a) - rank(b)), ...base.filter((r) => r.passed)]
         : base
     const areas = LEVERS.map((l) => {
-      const items = scored.filter((r) => lever(r) === l.id)
+      // "not relevant" is not a pass: it stays out of the area bars, like out of the score
+      const items = scored.filter((r) => lever(r) === l.id && r.status !== 'na')
       return { ...l, total: items.length, passed: items.filter((r) => r.passed).length }
     }).filter((l) => l.total > 0)
     // one number per finding, in the order the list shows them
@@ -278,7 +279,7 @@ function ResultsView() {
     // the locked findings counted, and the rest (passed or not relevant) waiting in the full report
     const pageChecks = free && gate ? (freeOnly ? pageTotal : results.length) : scored.length + unknown
     const hidden = free && gate ? (freeOnly ? remaining : results.length - shown.length - locked.length) : 0
-    return { free: free && Boolean(gate), freeOnly, remaining, freeRun: results.length, pageChecks, hidden, toFix: failed.length + extra, checked: pageChecks, lockedIds, rows: listed, failed, passed: base.length - failed.length, total: scored.length + unknown, unknown, notRelevant, byShopify, score: scoreOf(scored), areas, num, easyHigh, lockedIssues, locked }
+    return { free: free && Boolean(gate), freeOnly, remaining, freeRun: results.length, pageChecks, hidden, toFix: failed.length + extra, checked: pageChecks, lockedIds, rows: listed, failed, passed: base.length - failed.length, total: scored.length + unknown, unknown, notRelevant, byShopify, score: scoreOf(scored), lowCoverage: lowCoverage(shown), areas, num, easyHigh, lockedIssues, locked }
   }, [results, labId, gate, pageTotal])
 
   const host = hostOf(url)
@@ -349,15 +350,25 @@ function ResultsView() {
   // score + the four areas, compact
   const scoreBlock = (
     <div className="flex flex-wrap items-center gap-6 border-y border-[var(--border)] py-5">
-      <div className="flex items-center gap-4">
-        <Ring score={report.score} color={scoreTone.fg} />
-        <div>
+      {report.lowCoverage ? (
+        // a score from a handful of checks would mislead: say so instead of showing one
+        <div className="max-w-[320px]">
           <p className="text-[13px] font-semibold text-[var(--text-muted)]">Conversion score</p>
-          <p className="font-[family-name:var(--font-display)] text-[20px] font-bold" style={{ color: scoreTone.fg }}>
-            {scoreTone.word}
+          <p className="text-sm leading-relaxed text-[var(--text)]">
+            We couldn't check {report.unknown} of {report.total} points on this page, so there is no score yet. Run the scan again in a few minutes.
           </p>
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center gap-4">
+          <Ring score={report.score} color={scoreTone.fg} />
+          <div>
+            <p className="text-[13px] font-semibold text-[var(--text-muted)]">Conversion score</p>
+            <p className="font-[family-name:var(--font-display)] text-[20px] font-bold" style={{ color: scoreTone.fg }}>
+              {scoreTone.word}
+            </p>
+          </div>
+        </div>
+      )}
       <div className="grid min-w-[240px] flex-1 grid-cols-2 gap-x-5 gap-y-3">
         {report.areas.map((a) => {
           const t = TONE[tone(a.passed / a.total)]
