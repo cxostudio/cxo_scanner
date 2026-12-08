@@ -2621,8 +2621,9 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
   }
   sweepStaleProfiles()
   // Google's speed data takes 20 to 50 seconds: ask now, read it at the end
-  // (free scans too since Dec 2026: Core Web Vitals and image weight are free-scan checkpoints)
-  const psiP: Promise<unknown> = pageSpeed(rawUrl).catch((e) => ({ error: String((e as Error)?.message || e).slice(0, 80) }))
+  // paid report only: in a free scan Google's lab run (often 40 to 60 s) cost 10 to 22 s of waiting and
+  // still timed out on 2 of 3 stores (Dec 2026 test), so free scans don't ask for it
+  const psiP = opts.extended ? pageSpeed(rawUrl).catch((e) => ({ error: String((e as Error)?.message || e).slice(0, 80) })) : null
   const browser = opts.remote ? await remoteBrowser() : await launchPuppeteerBrowser({ windowSizeArg: `--window-size=${DESKTOP.width},${DESKTOP.height}` })
   try {
     // Desktop first, then mobile: one tab at a time keeps the serverless browser within memory.
@@ -2921,11 +2922,7 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
       desktopCheckout = r.desktop
       mobileCheckout = r.mobile
     }
-    // the paid report waits for Google; a free scan waits at most until 45 s after the start, then goes
-    // on without it (the speed checkpoints say "couldn't check") so a slow Google never slows the scan
-    const psiCap = opts.extended ? null : new Promise<{ error: string }>((res) => setTimeout(() => res({ error: 'PageSpeed took too long' }), Math.max(0, 45000 - (Date.now() - t0))))
-    ;(facts as Record<string, unknown>).pageSpeed = await (psiCap ? Promise.race([psiP, psiCap]) : psiP)
-    mark('pageSpeedWait')
+    if (psiP) (facts as Record<string, unknown>).pageSpeed = await psiP
 
     return {
       url: rawUrl,
