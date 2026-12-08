@@ -19,7 +19,7 @@ export async function visionPins(images: string[], findings: VisionFinding[], wh
     'Answer only JSON: {"pins":[{"finding":"<finding id>","image":<screenshot number>,"box_2d":[ymin,xmin,ymax,xmax]}]} with coordinates from 0 to 1000.'
   const asked = findings.map((f) => `${f.id} | ${f.title}${f.reason ? ` | what we saw: ${f.reason.slice(0, 220)}` : ''}`).join('\n')
   const openRouter = new OpenRouter({ apiKey })
-  const models = [process.env.OPENROUTER_VISION_PIN_MODEL || 'google/gemini-2.5-flash', 'google/gemini-2.5-pro']
+  const models = [process.env.OPENROUTER_VISION_PIN_MODEL || 'google/gemini-3.7-flash', 'google/gemini-2.5-pro']
   for (const model of models) {
     try {
       const res = await openRouter.chat.send({

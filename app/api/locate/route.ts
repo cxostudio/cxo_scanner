@@ -461,7 +461,7 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
   try {
     const openRouter = new OpenRouter({ apiKey })
     // the provider fails now and then ("Provider returned error"): try again, then a second model
-    const models = [process.env.OPENROUTER_LOCATE_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite', 'google/gemini-2.5-flash-lite', 'google/gemini-2.5-flash']
+    const models = [process.env.OPENROUTER_LOCATE_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash']
     let res: unknown = null
     let lastErr: unknown = null
     for (const model of models) {

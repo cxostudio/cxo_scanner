@@ -28,7 +28,10 @@ export const NICHES = [
 ] as const
 export type Niche = (typeof NICHES)[number]
 
-export const V2_MODEL = () => process.env.SCAN_V2_MODEL || 'google/gemini-2.5-flash'
+export const V2_MODEL = () => process.env.SCAN_V2_MODEL || 'google/gemini-3.7-flash'
+/** Used when the main model is gone from OpenRouter (404), so a retired model never empties a scan again. */
+export const FALLBACK_MODEL = () => process.env.SCAN_FALLBACK_MODEL || 'google/gemini-2.5-pro'
+const modelGone = (e: unknown) => /\b404\b|no longer available|not a valid model|no endpoints found/i.test(String((e as Error)?.message || e))
 const GROUP_SIZE = 8
 const MISSING = '__missing__'
 
@@ -280,10 +283,11 @@ async function judgeGroup(client: OpenRouter, ev: Evidence, group: Rule[], share
     { type: 'text' as const, text: `CHECKPOINTS TO JUDGE (${group.length}):\n${list}\n\nReply with the JSON object only.` },
   ]
   let lastErr: unknown
+  let current = model
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res: any = await client.chat.send({
-        model,
+        model: current,
         messages: [
           { role: 'system', content: systemFor(pageKindOf(ev)) },
           { role: 'user', content: content as any },
@@ -304,7 +308,7 @@ async function judgeGroup(client: OpenRouter, ev: Evidence, group: Rule[], share
         usage.calls++
         usage.inputTokens += inTok
         usage.outputTokens += outTok
-        usage.costUsd += Number(u.cost ?? 0) || estimateCost(model, inTok, outTok)
+        usage.costUsd += Number(u.cost ?? 0) || estimateCost(current, inTok, outTok)
       }
       const parsed = parse(res?.choices?.[0]?.message?.content)
       const byId = new Map(parsed.results.map((v) => [v.id, v]))
@@ -318,6 +322,10 @@ async function judgeGroup(client: OpenRouter, ev: Evidence, group: Rule[], share
       return { niche: parsed.niche, verdicts }
     } catch (e) {
       lastErr = e
+      if (modelGone(e) && current !== FALLBACK_MODEL()) {
+        console.error(`[scanV2] MODEL GONE: ${current} is not served by OpenRouter, using ${FALLBACK_MODEL()}. Update SCAN_V2_MODEL.`)
+        current = FALLBACK_MODEL()
+      }
     }
   }
   console.warn('[scanV2] group failed', lastErr)
