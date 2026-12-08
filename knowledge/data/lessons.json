@@ -1,0 +1,1067 @@
+{
+ "rec0Tx5XSYoN5Gwom": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:31:28.428Z",
+    "note": "I think their images are sharp and the same shape, but the background style is very different. I don't really agree, and for that reason, I would say fail because it looks a little bit messy. I think the background should be consistent. Also, I'm writing this down in this note, but maybe we can keep this for later, open for conversation with Claude when we're going to review these scan results.  \n  \nWe see the first out-of-stock product on the bestseller page of Kylie Jenner's cosmetic website. In my opinion, out-of-stock products, of course, should still be there for SEO purposes, but also for social proof or for people who want to sign up for notifications, like back-in-stock notifications and so on.  \n  \nHowever, I don't think the focus should be primarily on out-of-stock products, so I think they should not be prominently shown. They should be somewhere down the fold, or maybe even reordered back at the end of the collection page, or something like that.",
+    "url": "https://kyliejennercosmetics.eu/collections/best-sellers"
+   }
+  ]
+ },
+ "rec0vpX5Qe3QWLYwv": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "Here, I would say fail because I do see two models, but only one model says the size of the model and the size it is wearing. For that specific reason, I think if you use two models on your product page, you might probably display the two sizes that the models are both wearing, right?",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "I don't know if this is relevant here, but in the product gallery, the article is not worn. A bit below, though, you see lifestyle images, but it's only worn by one model.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "Dont think its relevant for shoes. But they don't show the shoes worn at all.",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "Here, I would say fail because I do see two models, but only one model says the size of the model and the size it is wearing. For that specific reason, I think if you use two models on your product page, you might probably display the two sizes that the models are both wearing, right?",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "rec1iBTNslYj4y05d": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "I will say \"cannot tell\" because I don't see, at least on the screenshots (both desktop and mobile), a variant picker.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "variants here are colors so i think colors should be the variant no ?",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "I will say \"cannot tell\" because I don't see, at least on the screenshots (both desktop and mobile), a variant picker.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "rec33A6aJXon8YXfR": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:25:34.297Z",
+    "note": "image 5 here is showing features or benefits",
+    "url": "https://www.colourpop.com/products/me-again-lippie-pencil"
+   }
+  ]
+ },
+ "rec45kbozgtwY3yoD": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "Here, we should do like Zalando is doing. Add to cart should work no matter what. If no size has been preselected, then the moment you click Add to cart, you should see the menu to choose the size. We should never force someone to first choose a size, and we should never gray out the main CTA.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:30:45.723Z",
+    "note": "I think the add to bag is clearly visible. However the flavor lemonade is also quite visible while its the only flavor variant anyway.",
+    "url": "https://www.livemomentous.com/products/pre-workout"
+   },
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "Not sold online on this page: main button is Find in Store.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   },
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "In this case the select a size main cta doesnt really stand out here because i guess the color variant is selected but not the size variant. And they want you to select first a size. I think the button should be with regular opacity. And if you click on it before selecting a size, then the size menu should appear, just like on Zalando. \n\nAnd here by the way its the last size not out of stock so there's no other size variant to select to start with.",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   }
+  ]
+ },
+ "rec53BnzEh3jbjz4O": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "dont have empty cart screenshot",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   }
+  ]
+ },
+ "rec5qkI2EcLQ5jQ9D": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "Both on mobile and desktop, this is a hamburger menu. It's a little bit hard to say. For that reason, I would say fail.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "Both on mobile and desktop, this is a hamburger menu. It's a little bit hard to say. For that reason, I would say fail.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "rec62ttMsx3Yk5lY6": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "The product doesn't seem to be deliverable. It seems like the main action is to find a store, so I don't think you can ship it anywhere.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   }
+  ]
+ },
+ "rec7HyJw1J6Dhy4hj": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:39:14.891Z",
+    "note": "I cannot tell because I don't see any mobile image.",
+    "url": "https://colourpop.com/"
+   }
+  ]
+ },
+ "rec7WWY98CVhOtAXo": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "Here, it's chips. I'm not sure how to use section is relevant.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   },
+   {
+    "at": "2026-11-09T07:27:54.150Z",
+    "note": "these are sodas. not sure we need to explain how to use the item",
+    "url": "https://www.drinkolipop.com/products/pomegranate-sparkle"
+   }
+  ]
+ },
+ "rec7hmBdP9rqP4gVw": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "On the live website, maybe not in here. In the images from the lab, it does. There is indeed a section that says \"Complete the Look.\"",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "On the live website, maybe not in here. In the images from the lab, it does. There is indeed a section that says \"Complete the Look.\"",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "rec7hsWgohAWHqSMW": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:27:54.150Z",
+    "note": "B Corp only in the footer: should be shown on the product page itself.",
+    "url": "https://www.drinkolipop.com/products/pomegranate-sparkle"
+   }
+  ]
+ },
+ "rec9e1fS83qEktDfO": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:28:23.718Z",
+    "note": "not sure we can return oils",
+    "url": "https://www.graza.co/products/sizzle-drizzle-combo-pack"
+   }
+  ]
+ },
+ "recB9iXaHpr1wLOzT": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-08T21:11:09.720Z",
+    "note": "Not relevant because we're on the homepage.",
+    "url": "https://gigi-store.be/"
+   },
+   {
+    "at": "2026-11-08T17:10:07.367Z",
+    "note": "Shop from the 4 mother Categories (Shop, Collections, Le Studio and Service Pro) is highlighted. Also we're on the homepage. So not sure what else should be highlighted.",
+    "url": "https://www.tiptoe.fr/fr-fr"
+   }
+  ]
+ },
+ "recBIykwniSTLYVjI": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "Yes, the section \"Les Martin.e les ont testé\" contains UGC style videos",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   }
+  ]
+ },
+ "recBVdoZfPXnwY7Ys": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "It says the shipping will be calculated later, but it doesn't really say how much the shipping will cost, so I do not agree with the checkpoint here. I don't know if this is something we need to review in the checklist and table, but in the end, we don't know how much the shipping will cost. We just know it will be calculated later.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "It says that shipping can be free, after a certain threshold. But doesnt say how much shipping costs.",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "It says the shipping will be calculated later, but it doesn't really say how much the shipping will cost, so I do not agree with the checkpoint here. I don't know if this is something we need to review in the checklist and table, but in the end, we don't know how much the shipping will cost. We just know it will be calculated later.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T06:30:55.755Z",
+    "note": "So here again, I think the scanner got it wrong. The cart does state how much money is left in the cart to reach a free shipping threshold. One is the pickup point, and one is the house delivery, but it never, ever says how much the shipping is actually costing in the cart itself. It just tells when it's free, which are two different things, in my opinion. For that reason, I would say fail.",
+    "url": "https://gigi-store.be/products/ceinture-azure"
+   }
+  ]
+ },
+ "recDdGiDiKLK3SIyX": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-08T21:11:09.720Z",
+    "note": "I think that the homepage does not display user-generated photos. We do have customer testimonials, yes, but I think this checkpoint is about displaying user-generated photos or video. I think these are just two different things, so let's not mix them up, please",
+    "url": "https://gigi-store.be/"
+   }
+  ]
+ },
+ "recDkT1jqcBJworBQ": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "I think in this case, Esteden means premium because they just want to make it stand alone, but they only have one type of shipping, which is premium. So, for that reason, for me, it should be a pass.",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   },
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "If you open the Shipping and Returns tab, then you will also see the free shipping threshold there, I believe.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "Once again, this is a product that doesn't seem to be shipped, so yeah, not relevant.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   },
+   {
+    "at": "2026-11-09T07:28:23.718Z",
+    "note": "shipping is in the qty selector if you pick 2 sets",
+    "url": "https://www.graza.co/products/sizzle-drizzle-combo-pack"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "If you open the Shipping and Returns tab, then you will also see the free shipping threshold there, I believe.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "recEcmUYxWGuOz3vK": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "Here it says \"Find in store.\"",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   }
+  ]
+ },
+ "recEgJJ3Ja7iD3B63": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:40:55.580Z",
+    "note": "I agree with you for the desktop, but I think for mobile there are actually some best-selling category links.",
+    "url": "https://www.livemomentous.com/"
+   }
+  ]
+ },
+ "recEyoHMH2oyA0Hk3": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "For me, the product variants are color swatches, and I think they're clearly easy to select now. In my opinion, it should be pass and not fail.",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   },
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "After going to the original website to double-check, they do have product variant sizes and colors: https://icon-amsterdam.com/fr/products/the-2-in-1-jacket?variant=56403441910095 check thiss out",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "I don't agree. Once again, the variants are \"colors\" here so we have color swatches. and they are easily accessible on mobile, yes.",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "After going to the original website to double-check, they do have product variant sizes and colors: https://icon-amsterdam.com/fr/products/the-2-in-1-jacket?variant=56403441910095 check thiss out",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "recFb69uZnZjNStB4": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "This store doesn't have the intention to sell internationally and focuses only on the French-speaking market of Belgium, so I think it should not be relevant.",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   }
+  ]
+ },
+ "recGbDdjsN1u8pusF": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "All of these products are available for delivery. Maybe they are marked as sold out for you, but you can buy them, actually. Maybe it's a different type of niche for furniture, where they don't have the product in stock, but it's available on order only. To be fair, here the product is not out of stock. They can just place the order. So for be its not relevant. What do you think ?",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   },
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "I do not agree. If you now select an out-of-stock variant (for example, size), then it will actually tell you it is out of stock, and it will say \"Notify me\" on the button. You can actually sign up for restock alerts, but this needs to be done by selecting an out-of-stock variant.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   }
+  ]
+ },
+ "recH6IBXpHPI1KIxY": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "The first image already contains a badge from the New York Times saying \"Wire Cutter 2026 Our Pick\", so I think they already have a badge from the beginning.",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   },
+   {
+    "at": "2026-11-09T07:25:34.297Z",
+    "note": "image 5 is saying \"best selling lip pencil\" \nno badges for vegan, etc. but still",
+    "url": "https://www.colourpop.com/products/me-again-lippie-pencil"
+   }
+  ]
+ },
+ "recHkGvsYH1vmYzwt": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:44:11.644Z",
+    "note": "Search is active on desktop navbar but i dont see it in the mobile navbar !",
+    "url": "https://doreandrose.com/collections/aeris-cooling-collection"
+   },
+   {
+    "at": "2026-11-09T06:35:38.165Z",
+    "note": "On the mobile screenshot product page template, I do not see a search icon in the header, so maybe it's in the menu drawer, but not straight away.",
+    "url": "https://doreandrose.com/products/deep-face-sleep-mask-black"
+   }
+  ]
+ },
+ "recJQvv7DmyS0KGJr": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "Esteden doesn't have the ambition to have customer account management. Even if the store offers accounts (because Shopify always creates those pages by default), it doesn't mean they want to market those. Here, I would say not relevant.",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   },
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "I don't think this is relevant here for this website because I don't think they have customer accounts.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "Not visible in the header. But i don't know if the store has customer accounts. And not sure if this should be prominently shown in the header anyway.",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   }
+  ]
+ },
+ "recKI8KMjnrZnCILU": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "Here we are in the footwear niche, so I believe this is not relevant to tell the size of the model.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "Footwear specifically doesn't need that ?\nModel of shoes not worn anyway.",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   }
+  ]
+ },
+ "recKToQ0snBXyfpCo": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:52:27.651Z",
+    "note": "I do not agree with what you are just saying. I don't see any clear heading. I've been checking here on the screenshot, both on desktop and mobile, but also in real life by checking the link, and yeah, no. I think the scanner is wrong. It shouldn't be fail.",
+    "url": "https://www.loopearplugs.com/collections/best-sellers"
+   },
+   {
+    "at": "2026-11-09T11:31:08.279Z",
+    "note": "I think for this one, at least for the specific category page we have here in the screenshot, it is descriptive in some ways. It's written with the name of the category. You see the breadcrumbs, and you see \"Categories\" underneath. Honestly, it could be better done with more explanation and more text, or even imagery.",
+    "url": "https://www.esteden.be/collections/interieur-assises"
+   },
+   {
+    "at": "2026-11-09T06:44:11.644Z",
+    "note": "If you see the hero section, it says \n\n\"Design for cooler, healthier sleep\" with a nice subheadline. For me its pass.",
+    "url": "https://doreandrose.com/collections/aeris-cooling-collection"
+   }
+  ]
+ },
+ "recKvHm9stWSxszjQ": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "No but they have an AI to ask questions.",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   }
+  ]
+ },
+ "recL2A93RMviNAm2q": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "On this product page specifically, I suggest that this is a fail because there is a discount that says \"final sale.\" However, there is no limited time mentioned or anything.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "There is no time urgency because, again, it has to be found in the store.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   },
+   {
+    "at": "2026-11-09T06:35:38.165Z",
+    "note": "There is no time-based urgency near the buy button. There is no real end date or anything. What the scanners consider as limited edition is just specific colors, but besides that, there is nothing like \"limited in time\" I would say",
+    "url": "https://doreandrose.com/products/deep-face-sleep-mask-black"
+   }
+  ]
+ },
+ "recNbBZAR9DrDZPza": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:28:23.718Z",
+    "note": "We can see in the gallery terminals that there are some close-up pictures where you can really see the ore from very close.",
+    "url": "https://www.graza.co/products/sizzle-drizzle-combo-pack"
+   },
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "Not necessarily in the gallery. But down the page you can see very detailed images.",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   }
+  ]
+ },
+ "recP1wPailJ9UzxWj": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:31:28.428Z",
+    "note": "As you can already see with your justification, the page has a short intro: 150 products. This is not enough as an intro. Here, the question is: as the category has helpful text without pushing the product down, we should have 1 to 3 lines about the grades (helpful text). For that reason I think its fail.",
+    "url": "https://kyliejennercosmetics.eu/collections/best-sellers"
+   }
+  ]
+ },
+ "recP2gybr9r0x8LYz": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-08T22:29:43.186Z",
+    "note": "I think here you may be a little bit too strict just because this pack shot was probably taken in the studio, where the floor and the background color are just different. Honestly, I think we should say it's fine, no ?",
+    "url": "https://www.tiptoe.fr/fr-fr/products/table-a-manger-rectangulaire-new-modern-noyer-eco-certifie"
+   }
+  ]
+ },
+ "recPJyKjvGRT8Hc0j": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:44:02.452Z",
+    "note": "The footer shows the payment methods on Esteden.be. You can check for yourself. The scanner is wrong here.",
+    "url": "https://www.esteden.be/"
+   },
+   {
+    "at": "2026-11-09T11:31:08.279Z",
+    "note": "For the Esteden collection page, we can clearly see the payment icons at the bottom of the footer. In my opinion, it's in there, so it should pass here and not fail.",
+    "url": "https://www.esteden.be/collections/interieur-assises"
+   },
+   {
+    "at": "2026-11-09T06:41:28.514Z",
+    "note": "Now, no payment methods are shown here in the footer, at least in the examples I have, both desktop and mobile.",
+    "url": "https://www.livemomentous.com/collections/shop-all"
+   },
+   {
+    "at": "2026-11-09T06:33:30.086Z",
+    "note": "In the screenshot here on the lab, indeed, we don't see the payment logos, but in reality, if you visit the websites and you check in the footer, the payment methods are actually displayed in there.",
+    "url": "https://www.esteden.be/collections/interieur-assises"
+   },
+   {
+    "at": "2026-11-09T06:28:28.354Z",
+    "note": "The footer shows the payment methods on Esteden.be. You can check for yourself. The scanner is wrong here.",
+    "url": "https://www.esteden.be/"
+   }
+  ]
+ },
+ "recRbVoxG8qjJlszm": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "There is a live chat option on the website. I've tried to connect again, and there is indeed a live chat option. I think it says fail because maybe the scanner didn't notice it, or maybe the screenshot does not reflect it. If I have to base my judgment on the screenshot, I would say fail. If I have to base my judgment on the actual page, going manually to check it out, then I would say pass.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T06:35:38.165Z",
+    "note": "They don't have, per se, a live chat, but there is an AI chat bubble a bit down the page (at least on mobile) that says \"Ask me anything\" with three dots right before the accordion tabs with details.",
+    "url": "https://doreandrose.com/products/deep-face-sleep-mask-black"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "There is a live chat option on the website. I've tried to connect again, and there is indeed a live chat option. I think it says fail because maybe the scanner didn't notice it, or maybe the screenshot does not reflect it. If I have to base my judgment on the screenshot, I would say fail. If I have to base my judgment on the actual page, going manually to check it out, then I would say pass.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "recTUunKnIj3laNCO": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-08T17:10:07.367Z",
+    "note": "i dont see where",
+    "url": "https://www.tiptoe.fr/fr-fr"
+   }
+  ]
+ },
+ "recUSgWqCEq0anlm2": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:40:55.580Z",
+    "note": "I do agree with your justification saying that the product cards in the bestsellers sections display star ratings and the number of reviews. However, these are not general customer reviews for the full store. These are product reviews. I would expect, from a homepage perspective, to have sections with customer reviews for the whole store. What do you think?",
+    "url": "https://www.livemomentous.com/"
+   },
+   {
+    "at": "2026-11-09T06:34:42.624Z",
+    "note": "Here in the screenshots, I do not see any reviews on the homepage: not a trust score, not a testimonial, nothing. Just maybe a quote from the founder of the brand itself, which is definitely not enough.",
+    "url": "https://nomadgoods.com/"
+   },
+   {
+    "at": "2026-11-08T17:10:07.367Z",
+    "note": "I agree with you. But don't you think that the purpose of this checkpoint is to have customer reviews a bit more prominently present? On mobile btw its not present but only on desktop. Maybe we should start thinking a bit about how to approach this when its displayed on one device but not the other.",
+    "url": "https://www.tiptoe.fr/fr-fr"
+   }
+  ]
+ },
+ "recUh4cUJHiSxfvun": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:44:11.644Z",
+    "note": "The +1 button that you are referring to in the explanation and from the scanner that says why it has passed this checkpoint is actually +1 for the variant. There is actually no way to quickly add to cart here from the collection page directly, so I would say \"fail\" for me",
+    "url": "https://doreandrose.com/collections/aeris-cooling-collection"
+   }
+  ]
+ },
+ "recVqogizZUTrTN4p": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "We only see dots on mobile. I'd suggest to also have arrows or gallery thumbnails",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   }
+  ]
+ },
+ "recYRJzuWC8lHXc40": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "From what I'm seeing, at least on the mobile screen, the gallery images seem to all have the same dimension.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:28:23.718Z",
+    "note": "I do only see square images.",
+    "url": "https://www.graza.co/products/sizzle-drizzle-combo-pack"
+   },
+   {
+    "at": "2026-11-09T07:27:54.150Z",
+    "note": "I see only square images in the gallery images !",
+    "url": "https://www.drinkolipop.com/products/pomegranate-sparkle"
+   },
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "I've tested the brow bitch product here in the screenshot, sliding through the gallery images and didnt have a gallery jump in height",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   }
+  ]
+ },
+ "recZKJhZBlRiZgJq6": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "I think here the installments should be more clearly mentioned. I think you mention Shop Pay, but honestly, here on the screenshot, we don't really see much. We see the express payment buttons, but no clear installment payment options.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   }
+  ]
+ },
+ "recZsTWnkPB7mQHyC": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "Again, the product is only found in-store.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   }
+  ]
+ },
+ "reca9F719BRcdRLP6": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:33:30.086Z",
+    "note": "In the screenshots provided here in the lab, again, we don't see it, but if you check on the website, you will find a phone number, email address, and everything.",
+    "url": "https://www.esteden.be/collections/interieur-assises"
+   }
+  ]
+ },
+ "recaOn94y8pUSo5JK": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "Here in the screenshot, I think we only have the cart page, but I think on the real live website, we can actually have the cart drawer, which probably most users are going through. And in there, you can actually see the add-on. So for that reason, I would suggest that the scanner is actually pass. The answer is pass, and not what the scanner said. Again, maybe the screenshots are just wrong.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T07:29:18.047Z",
+    "note": "There is Aran, but it's actually more expensive than the chips.",
+    "url": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "Here in the screenshot, I think we only have the cart page, but I think on the real live website, we can actually have the cart drawer, which probably most users are going through. And in there, you can actually see the add-on. So for that reason, I would suggest that the scanner is actually pass. The answer is pass, and not what the scanner said. Again, maybe the screenshots are just wrong.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "recbh9OAh8JWdqt7U": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:31:28.428Z",
+    "note": "Okay, we do have a checkpoint that is checking if, out of stock products aren't too much in the spotlight. That's good.",
+    "url": "https://kyliejennercosmetics.eu/collections/best-sellers"
+   },
+   {
+    "at": "2026-11-09T06:29:34.404Z",
+    "note": "Those products are sold out, and they're not in the primary view. They are clearly marked as out of stock, so I think it should be \"pass\"",
+    "url": "https://martinecosmetics.com/collections/bestsellers"
+   }
+  ]
+ },
+ "reccIylOl4dPLCjBO": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:27:41.178Z",
+    "note": "It should be failed because the reviews are not shown anywhere on the homepage on mobile, but on desktops, it's there. I think it's correct. It's in the header. It's correct.",
+    "url": "https://www.photowall.com/us"
+   }
+  ]
+ },
+ "recdIsqVBJtTn3cxy": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:27:54.150Z",
+    "note": "can't tell. here the reviews are equal to 0",
+    "url": "https://www.drinkolipop.com/products/pomegranate-sparkle"
+   }
+  ]
+ },
+ "recdjjHNmb8MYKOm3": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "I think if you click on the tab \"DE chipping,\" you will find information. At least on the French version, it says that it should be between 2 and 3 business days, for example.\n\nhttps://icon-amsterdam.com/fr/products/the-2-in-1-jacket?variant=56403441910095",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "I think if you click on the tab \"DE chipping,\" you will find information. At least on the French version, it says that it should be between 2 and 3 business days, for example.\n\nhttps://icon-amsterdam.com/fr/products/the-2-in-1-jacket?variant=56403441910095",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   }
+  ]
+ },
+ "receK3gEjM9yV2vi2": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "There are no thumbnails shown on mobile, just dots. On desktop, though, we can see everything quite easily in the gallery. Here, I'm not sure if this is a checkpoint that should be desktop-specific. If so, I think it's pass. If it's mobile-specific, then I think it's fail.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T07:25:34.297Z",
+    "note": "on dekstop",
+    "url": "https://www.colourpop.com/products/me-again-lippie-pencil"
+   }
+  ]
+ },
+ "recf9TVdWozjE1laI": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "This is not the gallery image. It's below the default, where you can see the product worn with other products than just sneakers, but in the gallery itself, it's the sneakers only that you see.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   },
+   {
+    "at": "2026-11-09T06:30:55.755Z",
+    "note": "Yes, I do think so. On the second or third screenshot image gallery, you can see that there is also the dog leash that is matching exactly the belt. Yes, this is a complementary item.",
+    "url": "https://gigi-store.be/products/ceinture-azure"
+   }
+  ]
+ },
+ "recg02Mog2Ho8dJFQ": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:44:11.644Z",
+    "note": "I agree with you. The product cards indeed display discount badges. However, I think this is not about showing discount badges. It's about showing product badges like limited stock, bestseller, and new, not about showing a discount. I think we should maybe tweak this checkpoint a little bit.",
+    "url": "https://doreandrose.com/collections/aeris-cooling-collection"
+   },
+   {
+    "at": "2026-11-09T06:33:30.086Z",
+    "note": "For me here, I don't see any badge: bestseller, new, or anything like that. Again, this shouldn't be a discount badge in this checkpoint, in my opinion, but it should be badges for the product to stand out a little bit.",
+    "url": "https://www.esteden.be/collections/interieur-assises"
+   },
+   {
+    "at": "2026-11-09T06:29:14.663Z",
+    "note": "I think discount badges are something different. Here, you really want to show bestseller, new, and limited stock badges. Discount badges are a different conversation, in my opinion. For those reasons, it should fail here and not pass.",
+    "url": "https://gigi-store.be/collections/colliers"
+   }
+  ]
+ },
+ "recgHUl9pJxbYCeMT": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "For me, when it says \"available on order,\" it means pass for this checkpoint.",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   }
+  ]
+ },
+ "recgYs2tKWTQRQV7i": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "But these are accordion tabs i think its pretty ok!",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   }
+  ]
+ },
+ "recgjedKqEOCPlQRj": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:35:38.165Z",
+    "note": "I do not agree. It is true that it's pretty busy, and \"Complete your order\" plus the \"Add a gift bag\" items are just really adding more noise to the cart. However, I think the subtotal and the checkout buttons have the z-index enabling them to be always on top.",
+    "url": "https://doreandrose.com/products/deep-face-sleep-mask-black"
+   }
+  ]
+ },
+ "rech12O9ar0oHEEK5": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:41:28.514Z",
+    "note": "There is a breadcrumb available above the product grid, both on mobile and desktop.",
+    "url": "https://www.livemomentous.com/collections/shop-all"
+   }
+  ]
+ },
+ "rechWSGCANIZS39ja": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "I disagree, they have a quick complementary add-on upsell near the main CTA, section \"Il te fait de l'oeil\". What do you think? It's that far down the page in my opinion.",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   }
+  ]
+ },
+ "recha2SJsHo2NcTvM": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:49:30.548Z",
+    "note": "I agree that on the /card page, you do indeed see \"Guaranteed Safe Checkout,\" but I think we should focus on the card drawer here. In most cases, the card drawer should actually show it. I think if the store has a cart drawer, this is probably the most popular route towards the checkout. In this case, we don't see any short reassurance line near the checkout button on the cart drawer. Do you agree with me?",
+    "url": "https://www.esteden.be/products/fermob-archie-chaise-hetre"
+   }
+  ]
+ },
+ "reci9hhAXtSOwNwls": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-08T22:29:43.186Z",
+    "note": "On the item itself, it says \"en stock, livraison sous 50 jours\", so I believe this is information about when the order will arrive, right? Maybe it's enough. What do you think? For that reason, I would say the scanner is wrong. It should have been \"pass\".",
+    "url": "https://www.tiptoe.fr/fr-fr/products/table-a-manger-rectangulaire-new-modern-noyer-eco-certifie"
+   }
+  ]
+ },
+ "recin5p14RpTXTPtp": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:41:28.514Z",
+    "note": "Here on the screenshot, we don't see any category-specific promotions or banner displays on top of the page, so I would not consider this a pass. But it seems like we are on the German European website, while I think the justification right now here: I see the scan is from the US.",
+    "url": "https://www.livemomentous.com/collections/shop-all"
+   },
+   {
+    "at": "2026-11-09T06:31:28.428Z",
+    "note": "In my opinion, there should be a promotion running on this category. Maybe it's not full, as the scanner is saying, but maybe it's just not relevant.",
+    "url": "https://kyliejennercosmetics.eu/collections/best-sellers"
+   }
+  ]
+ },
+ "recjEVPpCRkdi17EE": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:39:34.671Z",
+    "note": "How many products does this drinkolipop.com have? Because I don't think they have many products, is this search functionality even useful for them? I think this is the question. For that reason, I would say its not relevant.",
+    "url": "https://drinkolipop.com/"
+   }
+  ]
+ },
+ "reclt5mHrGdpwf2lU": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:40:55.580Z",
+    "note": "A dropdown menu 'Shop' needs to be clicked so shoppers must open a menu to see what the store sells.",
+    "url": "https://www.livemomentous.com/"
+   },
+   {
+    "at": "2026-11-09T06:34:54.913Z",
+    "note": "For me, \"Shop All\" is not a category, and I think it means that you are basically opening up a menu. I would say \"disagree\" on this one, and I would say \"fail.\"",
+    "url": "https://doreandrose.com/"
+   }
+  ]
+ },
+ "recmj6IwHOuekoyE5": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "Maybe inside the tabs",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   }
+  ]
+ },
+ "recnbgJzDarhgi4RH": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T15:24:18.525Z",
+    "note": "So once again, if you just have to judge based on the image here in the lab, then I would agree with you and say \"not relevant.\" But if I open the website and check again (because I found that weird), then I will actually see the product variants. There are actually color swatches indeed, and sizes as well. For that reason, I would say pass.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "Again, they have a lot of color variants - so i think its it shouldnt be \"not relevant\" but \"Pass\"",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   },
+   {
+    "at": "2026-11-09T06:34:04.289Z",
+    "note": "So once again, if you just have to judge based on the image here in the lab, then I would agree with you and say \"not relevant.\" But if I open the website and check again (because I found that weird), then I will actually see the product variants. There are actually color swatches indeed, and sizes as well. For that reason, I would say pass.",
+    "url": "https://icon-amsterdam.com/products/the-2-in-1-jacket"
+   },
+   {
+    "at": "2026-11-09T06:30:55.755Z",
+    "note": "I believe that the answer should be yes because, here, the size swatch variants should be a text button, or do you have something else in mind? It's not possible to show image thumbnails in here or a color swatch, right? Maybe we should rewrite this checkpoint because, to me, it doesn't make any sense. How do you see a size area being selected? A text button is actually quite commonly used.",
+    "url": "https://gigi-store.be/products/ceinture-azure"
+   },
+   {
+    "at": "2026-11-08T22:29:43.186Z",
+    "note": "Okay, for me, this is a color variant shown in a color swatch. I think this is enough, so I don't agree with the scanner in here. I would say it's passed.",
+    "url": "https://www.tiptoe.fr/fr-fr/products/table-a-manger-rectangulaire-new-modern-noyer-eco-certifie"
+   }
+  ]
+ },
+ "recoRfbr8slQLFqTB": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:30:45.723Z",
+    "note": "In this case, because it's a food supplement, it's difficult to show a before-and-after, in my opinion, because we're talking about the effect. On image number 4, they are showing some numbers from a study they seem to have conducted. Because it's creatine or pre-workout, I'm not sure you can really show a result before-and-after visually.",
+    "url": "https://www.livemomentous.com/products/pre-workout"
+   }
+  ]
+ },
+ "recs1u0dsaxSIpaIK": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T19:52:27.651Z",
+    "note": "Again, I think this collection page is really not attractive, so I wouldn't say that the top of the category page makes shoppers want the collection. I would say fail again.",
+    "url": "https://www.loopearplugs.com/collections/best-sellers"
+   }
+  ]
+ },
+ "recs6v5JSju6YRBsW": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "Maybe inside the tabs",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   }
+  ]
+ },
+ "recspAXgCOM7wTkLm": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:39:34.671Z",
+    "note": "Here, we do see products, but we do not see the price. We see products linked to product pages with product images, names, and everything, but we don't just see the price. I'm not sure exactly, but I would say pass.",
+    "url": "https://drinkolipop.com/"
+   },
+   {
+    "at": "2026-11-08T17:10:07.367Z",
+    "note": "The homepage shows images of product categories/collections without showing direct products with prices. So they can start browsing, yes but these are not directly linked to products with prices.",
+    "url": "https://www.tiptoe.fr/fr-fr"
+   }
+  ]
+ },
+ "rectiznuj2fiBlWBE": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:29:14.663Z",
+    "note": "Here, in this case, I think the product mainly differs by its color. I think this is the only key differentiator between the necklaces, so that's why I think it should be pass and not fail.",
+    "url": "https://gigi-store.be/collections/colliers"
+   }
+  ]
+ },
+ "recujbJCSt36l4Tcb": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:44:11.644Z",
+    "note": "I think the option to sort products is actually there on mobile, and I think this is enough. You don't need more.",
+    "url": "https://doreandrose.com/collections/aeris-cooling-collection"
+   },
+   {
+    "at": "2026-11-09T06:37:45.731Z",
+    "note": "We do see a filter option and a sort-by option on the desktop collection page. On mobile, unfortunately, it is not visible yet, but I guess there are some ways to filter things.",
+    "url": "https://colourpop.com/collections/lips"
+   }
+  ]
+ },
+ "recwa4PPESRvQq65K": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T06:35:38.165Z",
+    "note": "This is a sleep mask. I would not consider this a repeat purchase product, so I don't think a subscribe-and-save option is actually necessary or even relevant.",
+    "url": "https://doreandrose.com/products/deep-face-sleep-mask-black"
+   }
+  ]
+ },
+ "recxEGfZMHhvNPCUa": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "At least on desktop, we can see a play button in the thumbnails of the product gallery, so I suspect they probably have a video.",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   },
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "The product gallery doesn't have a video but right under it in the description yes ! Would suggest to change the name of the checkpoint because \"product gallery\" is maybe too restrictive?",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   }
+  ]
+ },
+ "recxoLHExiwXLdy75": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T11:59:27.043Z",
+    "note": "Here, it's not in the gallery again. It's down on the product page, so we need to maybe rediscuss this checkpoint a bit: whether it's only applicable to the gallery or whether it's applicable to the whole product page. If it's the whole product page, then yes, I agree with the scanner: it should be pass. If it's the gallery not the whole product page, then it should be fail.",
+    "url": "https://www.allbirds.com/products/mens-varsity"
+   }
+  ]
+ },
+ "recy4v2IJlY07COSY": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:24:50.681Z",
+    "note": "Here on desktop, the navigation only says \"Menu\" and \"Diagnostic\" -- so I don't agree that the links are descriptive and SEO-friendly.",
+    "url": "https://martinecosmetics.com/products/brow-bitch-americano"
+   },
+   {
+    "at": "2026-11-09T06:34:54.913Z",
+    "note": "For me, Shop All, Bestsellers, Bundles, and Store Locators are not SEO-friendly.",
+    "url": "https://doreandrose.com/"
+   }
+  ]
+ },
+ "recyDWQ5MaZKgdzY1": {
+  "decisions": [],
+  "notes": [
+   {
+    "at": "2026-11-09T07:32:29.096Z",
+    "note": "Not sure if this store sell internationally. If so, then the navigation does not support language and currency switching.",
+    "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+   },
+   {
+    "at": "2026-11-09T07:24:55.253Z",
+    "note": "In the footer",
+    "url": "https://www.allbirds.com/products/mens-tree-runners"
+   },
+   {
+    "at": "2026-11-09T06:31:28.428Z",
+    "note": "In the header, top-left corner, on desktop, you can switch the location and the currency. I do not agree with the scanner. You can actually switch languages and currency.",
+    "url": "https://kyliejennercosmetics.eu/collections/best-sellers"
+   },
+   {
+    "at": "2026-11-09T06:30:23.451Z",
+    "note": "There is, on the top-left corner, at least on desktop, the option to change the country and the currency. It says \"€\" next to it.",
+    "url": "https://kyliejennercosmetics.eu/"
+   }
+  ]
+ }
+}
