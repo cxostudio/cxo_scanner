@@ -503,18 +503,24 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
     const openRouter = new OpenRouter({ apiKey })
     // the provider fails now and then ("Provider returned error"): try again, then a second model
     const models = [process.env.OPENROUTER_LOCATE_MODEL || 'google/gemini-3.7-flash', 'google/gemini-3.7-flash', 'google/gemini-2.5-pro']
-    let res: unknown = null
+    type Answer = { pins?: { finding?: string; element?: string | null; confidence?: number }[] }
+    // a cut-off or garbled answer counts as a failure too: try the next model rather than pin nothing
+    let json: Answer | null = null
     let lastErr: unknown = null
     for (const model of models) {
       try {
-        res = await sendOnce(model)
+        const res = await sendOnce(model)
+        const content = (res as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content
+        const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text || '').join('') : ''
+        debug.push(`ai ${model}: ${text.slice(0, 600)}`)
+        json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as Answer
         break
       } catch (e) {
         lastErr = e
         debug.push(`retry after: ${e instanceof Error ? e.message : String(e)}`)
       }
     }
-    if (!res) throw lastErr
+    if (!json) throw lastErr
     async function sendOnce(model: string) {
     return openRouter.chat.send({
       model,
@@ -529,15 +535,14 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
         },
       ],
       temperature: 0,
-      maxTokens: 1500,
+      // 30 findings need ~2,000 tokens of JSON, and thinking models spend part of the budget
+      // before answering: 1,500 cut the answer off mid-array and no pin was placed (Dec 2026)
+      maxTokens: 12000,
+      reasoning: { effort: 'low' },
       stream: false,
       responseFormat: { type: 'json_object' },
     } as never)
     }
-    const content = (res as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content
-    const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text || '').join('') : ''
-    debug.push(`ai: ${text.slice(0, 600)}`)
-    const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as { pins?: { finding?: string; element?: string | null; confidence?: number }[] }
     const byId = new Map(candidates.map((c) => [c.id, c]))
     const ids = new Set(findings.map((f) => f.id))
     const kept = (json.pins ?? [])
