@@ -24,6 +24,7 @@ export type ScanResult = {
     priority?: string
     difficulty?: string
     metrics?: string[]
+    area?: string
   }
 }
 

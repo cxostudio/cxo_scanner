@@ -32,8 +32,8 @@ const DESKTOP_UA =
 const MAX_ELEMENTS = 140
 
 type Box = { x: number; y: number; w: number; h: number }
-type Candidate = { id: string; kind: string; text: string; box: Box }
-type Finding = { id: string; title: string; reason?: string }
+type Candidate = { id: string; kind: string; zone?: 'buybox' | 'other-product' | 'page'; text: string; box: Box }
+type Finding = { id: string; title: string; reason?: string; area?: string }
 
 const CONSENT_WORDS = ['accept', 'allow all', 'agree', 'aceptar', 'accepter', 'tout accepter', 'akzeptieren', 'accetta', 'aceitar', 'ok', 'got it', 'alle akzeptieren', 'accepteren']
 
@@ -252,8 +252,40 @@ export async function POST(request: NextRequest) {
     }
     const { candidates, height } = await page.evaluate(
       (maxH: number, maxN: number) => {
-        const out: { id: string; kind: string; text: string; box: { x: number; y: number; w: number; h: number } }[] = []
+        type Zone = 'buybox' | 'other-product' | 'page'
+        const out: { id: string; kind: string; zone: Zone; text: string; box: { x: number; y: number; w: number; h: number } }[] = []
         const seen = new Set<Element>()
+        // Where the main product's buy box is, so findings about "the add-to-cart button" don't land on a
+        // "complete the look" card's button (skims.com: the real button reads "Select a size").
+        const OTHER = '[class*="recommend" i], [class*="related" i], [class*="upsell" i], [class*="complete-the-look" i], [class*="shop-the-look" i], [class*="styled" i], [class*="you-may" i], [class*="cross-sell" i], [class*="crosssell" i], [class*="product-card" i], [class*="productcard" i], [class*="card-product" i], [class*="product-grid" i], [class*="recently" i]'
+        const h1 = document.querySelector('h1')
+        const h1Box = h1?.getBoundingClientRect()
+        const near = (el: Element) => {
+          if (!h1Box) return 0
+          const r = el.getBoundingClientRect()
+          return Math.hypot(r.left - h1Box.left, r.top - h1Box.top)
+        }
+        const addRe = /add to (cart|bag|basket)|select (a )?size|buy now|in den warenkorb|ajouter au panier|in winkelwagen|añadir/i
+        const forms = Array.from(document.querySelectorAll('form[action*="/cart/add"], form[class*="product-form" i], form[id*="product-form" i]'))
+          .filter((f) => !f.closest(OTHER) && f.getBoundingClientRect().height > 20)
+        const buttons = Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], a'))
+          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && b.getBoundingClientRect().width > 60)
+        const anchor = (forms.length ? forms : buttons).sort((a, b) => near(a) - near(b))[0] || null
+        // the buy box: the smallest block around the anchor that also holds the title, when that block stays a column
+        let buybox: Element | null = anchor
+        if (anchor && h1) {
+          let el: Element | null = anchor
+          while (el && el !== document.body) {
+            if (el.contains(h1)) {
+              const r = el.getBoundingClientRect()
+              if (r.height < 2600 && r.width < window.innerWidth * 0.75) buybox = el
+              break
+            }
+            el = el.parentElement
+          }
+        }
+        const zoneOf = (el: Element): Zone => (buybox && buybox.contains(el) ? 'buybox' : el.closest(OTHER) ? 'other-product' : 'page')
+        const mainCta = anchor ? (anchor.matches('form') ? anchor.querySelector('[type="submit"], button[name="add"], button') : anchor) : null
         const rule = (sel: string, kind: string) => ({ sel, kind })
         const rules = [
           rule('h1', 'title'),
@@ -275,7 +307,7 @@ export async function POST(request: NextRequest) {
         ]
         for (const { sel, kind } of rules) {
           for (const el of Array.from(document.querySelectorAll(sel))) {
-            if (out.length >= maxN) break
+            if (out.length >= maxN * 2) break
             if (seen.has(el)) continue
             const r = el.getBoundingClientRect()
             const y = r.top + window.scrollY
@@ -285,10 +317,62 @@ export async function POST(request: NextRequest) {
             if (kind === 'image' && (r.width < 120 || r.height < 120)) continue
             seen.add(el)
             const text = ((el as HTMLElement).innerText || el.getAttribute('alt') || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60)
-            out.push({ id: `e${out.length + 1}`, kind, text, box: { x: Math.round(r.left + window.scrollX), y: Math.round(y), w: Math.round(r.width), h: Math.round(r.height) } })
+            out.push({ id: `e${out.length + 1}`, kind: el === mainCta ? 'MAIN add-to-cart button' : kind, zone: zoneOf(el), text, box: { x: Math.round(r.left + window.scrollX), y: Math.round(y), w: Math.round(r.width), h: Math.round(r.height) } })
           }
         }
-        return { candidates: out, height: Math.min(maxH, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)) }
+        if (mainCta && !seen.has(mainCta)) {
+          const r = mainCta.getBoundingClientRect()
+          out.unshift({ id: 'e0', kind: 'MAIN add-to-cart button', zone: 'buybox', text: ((mainCta as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60), box: { x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height) } })
+        }
+        // Named areas of the main product, so a finding lands on the whole zone it is about:
+        // the price (VAT, discount), the gallery (video, angles, photos), the size picker (fit advice)
+        const boxOf = (r: { left: number; top: number; width: number; height: number }) => ({ x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height) })
+        const visible = (el: Element) => {
+          const r = el.getBoundingClientRect()
+          const st = getComputedStyle(el)
+          return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'
+        }
+        const scope = buybox || document.body
+        const textOf = (el: Element) => ((el as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim()
+        // price: the first short money text in the buy box (class "price" first)
+        const money = /^(from\s+|vanaf\s+|à partir de\s+)?[€$£]?\s?\d[\d.,\s]*\s?(€|\$|£|eur|usd|gbp|kr|chf)?(\s*incl\.?.*)?$/i
+        const priceEl =
+          Array.from(scope.querySelectorAll('[class*="price" i], [data-price]')).find((el) => visible(el) && /\d/.test(textOf(el)) && textOf(el).length < 40 && !el.closest(OTHER)) ||
+          Array.from(scope.querySelectorAll('span, div, p, s, strong')).find((el) => visible(el) && el.children.length <= 2 && money.test(textOf(el)) && /[€$£]|eur|usd/i.test(textOf(el)) && !el.closest(OTHER)) ||
+          null
+        if (priceEl) out.unshift({ id: 'a1', kind: 'MAIN price', zone: 'buybox', text: textOf(priceEl).slice(0, 60), box: boxOf(priceEl.getBoundingClientRect()) })
+        // gallery: the biggest product image near the top, outside the buy box, grown to its gallery
+        // block (the largest ancestor that still leaves out the title and the buy box)
+        const imgs = Array.from(document.querySelectorAll('img, video'))
+          .filter((el) => visible(el) && !el.closest(OTHER) && !(buybox && buybox.contains(el)))
+          .map((el) => ({ el, r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width >= 180 && r.height >= 180 && r.top + window.scrollY < 1600)
+          .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)
+        if (imgs[0]) {
+          let g: Element = imgs[0].el
+          let p = g.parentElement
+          while (p && p !== document.body && !(h1 && p.contains(h1)) && !(buybox && p.contains(buybox)) && p.getBoundingClientRect().height < 2400) {
+            g = p
+            p = p.parentElement
+          }
+          out.unshift({ id: 'a2', kind: 'MAIN gallery (all product photos and videos)', zone: 'buybox', text: '', box: boxOf(g.getBoundingClientRect()) })
+        }
+        // size picker: the union of the size options in the buy box (3 or more)
+        const SIZE = /^(xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl?|\d{1,2}(\.5)?|\d{2}\/\d{2}|one size|os)$/i
+        const sizes = Array.from(scope.querySelectorAll('button, label, li, a, option, [role="radio"], [role="option"]')).filter((el) => visible(el) && SIZE.test(textOf(el)) && !el.closest(OTHER))
+        if (sizes.length >= 3) {
+          const rs = sizes.map((el) => el.getBoundingClientRect())
+          const top = Math.min(...rs.map((r) => r.top))
+          const row = rs.filter((r) => r.top - top < 140)
+          const left = Math.min(...row.map((r) => r.left))
+          // a size row that scrolls sideways on a phone runs past the screen: keep the box on screen
+          const right = Math.min(window.innerWidth - 4, Math.max(...row.map((r) => r.right)))
+          const bottom = Math.max(...row.map((r) => r.bottom))
+          out.unshift({ id: 'a3', kind: 'MAIN size picker', zone: 'buybox', text: sizes.slice(0, 8).map(textOf).join(' '), box: boxOf({ left, top, width: right - left, height: bottom - top }) })
+        }
+        const rank = { buybox: 0, page: 1, 'other-product': 2 } as const
+        const kept = out.map((c, i) => ({ c, i })).sort((a, b) => rank[a.c.zone] - rank[b.c.zone] || a.i - b.i).slice(0, maxN).map((x) => x.c)
+        return { candidates: kept, height: Math.min(maxH, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)) }
       },
       MAX_HEIGHT,
       MAX_ELEMENTS,
@@ -448,11 +532,18 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
     debug.push(apiKey ? 'no elements' : 'no OPENROUTER_API_KEY')
     return []
   }
-  const list = candidates.map((c) => `${c.id} | ${c.kind} | "${c.text}" | x${c.box.x} y${c.box.y} ${c.box.w}x${c.box.h}`).join('\n')
-  const asked = findings.map((f) => `${f.id} | ${f.title}${f.reason ? ` | what we saw: ${f.reason.slice(0, 220)}` : ''}`).join('\n')
+  const list = candidates.map((c) => `${c.id} | ${c.zone ?? 'page'} | ${c.kind} | "${c.text}" | x${c.box.x} y${c.box.y} ${c.box.w}x${c.box.h}`).join('\n')
+  const asked = findings.map((f) => `${f.id} | ${f.title}${f.area ? ` | page area: ${f.area}` : ''}${f.reason ? ` | what we saw: ${f.reason.slice(0, 220)}` : ''}`).join('\n')
   const system =
     `You place conversion-audit findings on a screenshot of an e-commerce product page, seen on ${device === 'mobile' ? 'a phone' : 'a desktop screen'}. ` +
-    'You get the page screenshot, a list of page elements (id | kind | text | position in px on the screenshot) and a list of findings. ' +
+    'You get the page screenshot, a list of page elements (id | zone | kind | text | position in px on the screenshot) and a list of findings. ' +
+    'Zones: "buybox" is the main product being sold (title, price, variants, the main add-to-cart button and the lines around it); "other-product" is another product\'s card (complete the look, styled with, recommendations, recently viewed); "page" is everything else. ' +
+    'A finding about the add-to-cart button, the buy button, price, variants, returns, shipping, guarantees or anything "near the buy button" is about the MAIN product: pick a "buybox" element, and the element marked "MAIN add-to-cart button" when the finding is about the button or what sits near it, whatever text that button shows (it may read "Select a size"). ' +
+    'Never pick an "other-product" element unless the finding is about recommendations, cross-sells or product cards. ' +
+    'Named areas come first when they fit: a finding about the price, VAT, discounts or price per unit goes on "MAIN price", never on the title; ' +
+    'a finding about photos, angles, close-ups, packshots, image proportions or a product video (page area Gallery) goes on "MAIN gallery"; ' +
+    'a finding about sizes, fit advice, a size guide or sold-out sizes goes on "MAIN size picker" (or the size guide link when the finding is only about that link). ' +
+    'Each finding has a page area from the checklist: stay inside it (Header, Footer, Gallery, Buy box...). ' +
     'For each finding, pick the ONE element the finding is about. If something is missing, pick the element where it should be added ' +
     '(e.g. missing trust badges or free-shipping message → the main add-to-cart button; missing benefits → the product title; missing reviews near title → the product title). ' +
     'Prefer elements in the main product area over header or footer. Never park a finding on the header, menu or breadcrumb unless it is about navigation. ' +
@@ -461,19 +552,25 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
   try {
     const openRouter = new OpenRouter({ apiKey })
     // the provider fails now and then ("Provider returned error"): try again, then a second model
-    const models = [process.env.OPENROUTER_LOCATE_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash']
-    let res: unknown = null
+    const models = [process.env.OPENROUTER_LOCATE_MODEL || 'google/gemini-3.7-flash', 'google/gemini-3.7-flash', 'google/gemini-2.5-pro']
+    type Answer = { pins?: { finding?: string; element?: string | null; confidence?: number }[] }
+    // a cut-off or garbled answer counts as a failure too: try the next model rather than pin nothing
+    let json: Answer | null = null
     let lastErr: unknown = null
     for (const model of models) {
       try {
-        res = await sendOnce(model)
+        const res = await sendOnce(model)
+        const content = (res as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content
+        const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text || '').join('') : ''
+        debug.push(`ai ${model}: ${text.slice(0, 600)}`)
+        json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as Answer
         break
       } catch (e) {
         lastErr = e
         debug.push(`retry after: ${e instanceof Error ? e.message : String(e)}`)
       }
     }
-    if (!res) throw lastErr
+    if (!json) throw lastErr
     async function sendOnce(model: string) {
     return openRouter.chat.send({
       model,
@@ -488,15 +585,14 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
         },
       ],
       temperature: 0,
-      maxTokens: 1500,
+      // 30 findings need ~2,000 tokens of JSON, and thinking models spend part of the budget
+      // before answering: 1,500 cut the answer off mid-array and no pin was placed (Dec 2026)
+      maxTokens: 12000,
+      reasoning: { effort: 'low' },
       stream: false,
       responseFormat: { type: 'json_object' },
     } as never)
     }
-    const content = (res as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content
-    const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text || '').join('') : ''
-    debug.push(`ai: ${text.slice(0, 600)}`)
-    const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as { pins?: { finding?: string; element?: string | null; confidence?: number }[] }
     const byId = new Map(candidates.map((c) => [c.id, c]))
     const ids = new Set(findings.map((f) => f.id))
     const kept = (json.pins ?? [])
@@ -508,7 +604,9 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
       .filter((p) => {
         const n = (perEl.get(p.element as string) ?? 0) + 1
         perEl.set(p.element as string, n)
-        return n <= 3
+        // named areas (price, gallery, size picker, main button) legitimately carry several findings
+        const kind = byId.get(p.element as string)?.kind || ''
+        return n <= (kind.startsWith('MAIN') ? 6 : 3)
       })
       .map((p) => ({ findingId: p.finding as string, box: byId.get(p.element as string)!.box }))
   } catch (e) {

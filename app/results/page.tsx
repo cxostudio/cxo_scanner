@@ -217,7 +217,7 @@ function ResultsView() {
       fetch(api('/locate'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, device: d, findings: failed.map((r) => ({ id: r.ruleId, title: r.ruleTitle, reason: r.reason })) }),
+        body: JSON.stringify({ url, device: d, findings: failed.map((r) => ({ id: r.ruleId, title: r.ruleTitle, reason: r.reason, area: r.checkpoint?.area })) }),
         signal: ctrl.signal,
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
