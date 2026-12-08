@@ -1285,7 +1285,9 @@ export async function POST(request: NextRequest) {
         // background scans: the first screens double as the results page previews
         const previews = phase === 'judge' || phase === 'both' ? { desktop: v2.evidence.desktopTiles[0]?.dataUrl ?? null, mobile: v2.evidence.mobileTiles[0]?.dataUrl ?? null } : undefined
         // labId only for test scans: on the results page it means test mode (everything unlocked, no offer, lab link)
-        return NextResponse.json({ results: v2.results.map(withCheckpoint), currency: ((v2.evidence?.facts as Record<string, any> | undefined)?.shopCurrency as string | undefined) || ((v2.evidence?.facts as Record<string, any> | undefined)?.productPrice?.currency as string | undefined) || undefined, screenshot: v2.screenshot, engine: 'v2', model: v2.model, timings: v2.timings, diag: v2.diag, labId: labSource === 'test' ? labId : undefined, reportImages, previews })
+        return NextResponse.json({ results: v2.results.map(withCheckpoint), // the store's home currency, from the product's structured data (the scanner runs in Frankfurt: stores
+        // with country pricing show it EU prices, so the shopper-facing currency would be wrong for US brands)
+        currency: ((v2.evidence?.facts as Record<string, any> | undefined)?.productPrice?.currency as string | undefined) || undefined, screenshot: v2.screenshot, engine: 'v2', model: v2.model, timings: v2.timings, diag: v2.diag, labId: labSource === 'test' ? labId : undefined, reportImages, previews })
       } catch (e) {
         if (e instanceof PageCheckError) {
           return NextResponse.json({ error: e.message, code: e.code }, { status: 422 })
