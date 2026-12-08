@@ -5,7 +5,7 @@ import { buildResultsEmail } from '@/lib/email/resultsEmail'
 import { detectPageTypeFromUrl } from '@/lib/conversionCheckpoints/pageType'
 import { sendEmail } from '@/lib/email/send'
 import { estimate, eur } from '@/lib/estimate'
-import { isQualified, scoreOf, type ScanResult } from '@/lib/report'
+import { isQualified, lowCoverage, scoreOf, type ScanResult } from '@/lib/report'
 import { callLink } from '@/lib/call'
 
 // links in the email may only point at our own sites
@@ -62,6 +62,19 @@ export async function finishJob(job: ScanJob, snap: ScanSnapshot): Promise<{ sto
   const done = await completeJob(job.id, snap)
   if (!done) return { stored: false, emailed: false }
   if (!(await markEmailed(job.id))) return { stored: true, emailed: false }
+  // most checks failed to run (model or capture problem): never mail a lead a score built on a few
+  // checks; tell Louis instead so the scan can be fixed and run again
+  if (lowCoverage((snap.results || []) as { status?: string }[])) {
+    const rows = (snap.results || []) as { status?: string }[]
+    const esc = (x: string) => x.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+    const r = await sendEmail({
+      to: 'info@cxo.studio',
+      subject: `Scan problem: ${rows.filter((x) => x.status === 'unknown').length}/${rows.length} checks could not run (${snap.scanUrl || done.url})`,
+      html: `<p>The scan for ${esc(done.email)} on ${esc(snap.scanUrl || done.url)} could not run most checks, so no results email was sent to the lead. Check the Vercel logs for /api/scan (model errors), fix, and run it again.</p>`,
+      text: `The scan for ${done.email} on ${snap.scanUrl || done.url} could not run most checks, so no results email was sent. Check the Vercel logs for /api/scan, fix, and run it again.`,
+    }).catch(() => ({ sent: false }))
+    return { stored: true, emailed: r.sent }
+  }
   const eligible = await reportEligibility(snap.scanUrl || done.url).catch(() => ({ ok: true }))
   const mail = resultsEmailFor(done, snap, { reportOk: eligible.ok })
   const r = await sendEmail({ to: done.email, ...mail })
