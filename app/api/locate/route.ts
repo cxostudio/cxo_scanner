@@ -365,7 +365,8 @@ export async function POST(request: NextRequest) {
           const top = Math.min(...rs.map((r) => r.top))
           const row = rs.filter((r) => r.top - top < 140)
           const left = Math.min(...row.map((r) => r.left))
-          const right = Math.max(...row.map((r) => r.right))
+          // a size row that scrolls sideways on a phone runs past the screen: keep the box on screen
+          const right = Math.min(window.innerWidth - 4, Math.max(...row.map((r) => r.right)))
           const bottom = Math.max(...row.map((r) => r.bottom))
           out.unshift({ id: 'a3', kind: 'MAIN size picker', zone: 'buybox', text: sizes.slice(0, 8).map(textOf).join(' '), box: boxOf({ left, top, width: right - left, height: bottom - top }) })
         }
