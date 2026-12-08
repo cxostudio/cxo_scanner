@@ -2724,7 +2724,8 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
           })
           .catch(() => ({}))
         mobileFacts.layoutShift = typeof layoutShift === 'number' ? Math.round(layoutShift * 1000) / 1000 : null
-        if (opts.extended) mobileFacts.probes = await mobileProbes(mobile).catch(() => null)
+        // tap targets, header behaviour, logo: free scans too (tap targets is a free-scan checkpoint, ~2-3 s on the phone side)
+        mobileFacts.probes = await mobileProbes(mobile).catch(() => null)
         // phone pages run 1.5 to 2 times longer than desktop: take as many tiles as it takes to reach the
         // same point of the page as the desktop tiles (at most MOBILE_MAX), so both devices can be compared
         const mobileH = await pageHeight(mobile).catch(() => MOBILE.height * MOBILE.tiles)
