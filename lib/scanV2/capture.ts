@@ -1038,8 +1038,16 @@ function readFacts(page: Page) {
       if (Number(sa) > 0) return { amount: Number(sa) / 100, currency: (window as any).ShopifyAnalytics?.meta?.currency || '' }
       return null
     })()
+    // the currency the shopper sees: Shopify's active market currency first (stores switch it by
+    // country, while their structured data often keeps the base currency), then the price's own
+    const shopCurrency = (() => {
+      const w = window as any
+      const c = w.Shopify?.currency?.active || w.ShopifyAnalytics?.meta?.currency || document.querySelector('meta[property="og:price:currency"], meta[property="product:price:currency"]')?.getAttribute('content') || productPrice?.currency || ''
+      return /^[A-Za-z]{3}$/.test(String(c)) ? String(c).toUpperCase() : ''
+    })()
     return {
       productPrice,
+      shopCurrency,
       pageTitle: document.title,
       language: document.documentElement.lang,
       h1: Array.from(document.querySelectorAll('h1')).filter(vis).map((h) => (h as HTMLElement).innerText.trim()).slice(0, 3),
