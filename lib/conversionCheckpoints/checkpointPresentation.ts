@@ -18,6 +18,8 @@ export type CheckpointPresentation = {
   difficulty?: string
   /** Airtable "Target Performance Metrics", e.g. Add-to-Cart Rate (results: area) */
   metrics?: string[]
+  /** Airtable "Page area" (Buy box, Gallery, Header...): where the results page pins the finding */
+  area?: string
 }
 
 type Fields = Record<string, unknown>
@@ -71,6 +73,7 @@ export function extractCheckpointPresentation(
     priority: str(f['Priority Level']),
     difficulty: str(f['Difficulty Level']),
     metrics,
+    area: str(f['Page area']),
   }
 }
 

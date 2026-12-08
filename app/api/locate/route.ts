@@ -33,7 +33,7 @@ const MAX_ELEMENTS = 140
 
 type Box = { x: number; y: number; w: number; h: number }
 type Candidate = { id: string; kind: string; zone?: 'buybox' | 'other-product' | 'page'; text: string; box: Box }
-type Finding = { id: string; title: string; reason?: string }
+type Finding = { id: string; title: string; reason?: string; area?: string }
 
 const CONSENT_WORDS = ['accept', 'allow all', 'agree', 'aceptar', 'accepter', 'tout accepter', 'akzeptieren', 'accetta', 'aceitar', 'ok', 'got it', 'alle akzeptieren', 'accepteren']
 
@@ -324,6 +324,51 @@ export async function POST(request: NextRequest) {
           const r = mainCta.getBoundingClientRect()
           out.unshift({ id: 'e0', kind: 'MAIN add-to-cart button', zone: 'buybox', text: ((mainCta as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60), box: { x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height) } })
         }
+        // Named areas of the main product, so a finding lands on the whole zone it is about:
+        // the price (VAT, discount), the gallery (video, angles, photos), the size picker (fit advice)
+        const boxOf = (r: { left: number; top: number; width: number; height: number }) => ({ x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height) })
+        const visible = (el: Element) => {
+          const r = el.getBoundingClientRect()
+          const st = getComputedStyle(el)
+          return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'
+        }
+        const scope = buybox || document.body
+        const textOf = (el: Element) => ((el as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim()
+        // price: the first short money text in the buy box (class "price" first)
+        const money = /^(from\s+|vanaf\s+|à partir de\s+)?[€$£]?\s?\d[\d.,\s]*\s?(€|\$|£|eur|usd|gbp|kr|chf)?(\s*incl\.?.*)?$/i
+        const priceEl =
+          Array.from(scope.querySelectorAll('[class*="price" i], [data-price]')).find((el) => visible(el) && /\d/.test(textOf(el)) && textOf(el).length < 40 && !el.closest(OTHER)) ||
+          Array.from(scope.querySelectorAll('span, div, p, s, strong')).find((el) => visible(el) && el.children.length <= 2 && money.test(textOf(el)) && /[€$£]|eur|usd/i.test(textOf(el)) && !el.closest(OTHER)) ||
+          null
+        if (priceEl) out.unshift({ id: 'a1', kind: 'MAIN price', zone: 'buybox', text: textOf(priceEl).slice(0, 60), box: boxOf(priceEl.getBoundingClientRect()) })
+        // gallery: the biggest product image near the top, outside the buy box, grown to its gallery
+        // block (the largest ancestor that still leaves out the title and the buy box)
+        const imgs = Array.from(document.querySelectorAll('img, video'))
+          .filter((el) => visible(el) && !el.closest(OTHER) && !(buybox && buybox.contains(el)))
+          .map((el) => ({ el, r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width >= 180 && r.height >= 180 && r.top + window.scrollY < 1600)
+          .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)
+        if (imgs[0]) {
+          let g: Element = imgs[0].el
+          let p = g.parentElement
+          while (p && p !== document.body && !(h1 && p.contains(h1)) && !(buybox && p.contains(buybox)) && p.getBoundingClientRect().height < 2400) {
+            g = p
+            p = p.parentElement
+          }
+          out.unshift({ id: 'a2', kind: 'MAIN gallery (all product photos and videos)', zone: 'buybox', text: '', box: boxOf(g.getBoundingClientRect()) })
+        }
+        // size picker: the union of the size options in the buy box (3 or more)
+        const SIZE = /^(xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl?|\d{1,2}(\.5)?|\d{2}\/\d{2}|one size|os)$/i
+        const sizes = Array.from(scope.querySelectorAll('button, label, li, a, option, [role="radio"], [role="option"]')).filter((el) => visible(el) && SIZE.test(textOf(el)) && !el.closest(OTHER))
+        if (sizes.length >= 3) {
+          const rs = sizes.map((el) => el.getBoundingClientRect())
+          const top = Math.min(...rs.map((r) => r.top))
+          const row = rs.filter((r) => r.top - top < 140)
+          const left = Math.min(...row.map((r) => r.left))
+          const right = Math.max(...row.map((r) => r.right))
+          const bottom = Math.max(...row.map((r) => r.bottom))
+          out.unshift({ id: 'a3', kind: 'MAIN size picker', zone: 'buybox', text: sizes.slice(0, 8).map(textOf).join(' '), box: boxOf({ left, top, width: right - left, height: bottom - top }) })
+        }
         const rank = { buybox: 0, page: 1, 'other-product': 2 } as const
         const kept = out.map((c, i) => ({ c, i })).sort((a, b) => rank[a.c.zone] - rank[b.c.zone] || a.i - b.i).slice(0, maxN).map((x) => x.c)
         return { candidates: kept, height: Math.min(maxH, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)) }
@@ -487,13 +532,17 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
     return []
   }
   const list = candidates.map((c) => `${c.id} | ${c.zone ?? 'page'} | ${c.kind} | "${c.text}" | x${c.box.x} y${c.box.y} ${c.box.w}x${c.box.h}`).join('\n')
-  const asked = findings.map((f) => `${f.id} | ${f.title}${f.reason ? ` | what we saw: ${f.reason.slice(0, 220)}` : ''}`).join('\n')
+  const asked = findings.map((f) => `${f.id} | ${f.title}${f.area ? ` | page area: ${f.area}` : ''}${f.reason ? ` | what we saw: ${f.reason.slice(0, 220)}` : ''}`).join('\n')
   const system =
     `You place conversion-audit findings on a screenshot of an e-commerce product page, seen on ${device === 'mobile' ? 'a phone' : 'a desktop screen'}. ` +
     'You get the page screenshot, a list of page elements (id | zone | kind | text | position in px on the screenshot) and a list of findings. ' +
     'Zones: "buybox" is the main product being sold (title, price, variants, the main add-to-cart button and the lines around it); "other-product" is another product\'s card (complete the look, styled with, recommendations, recently viewed); "page" is everything else. ' +
     'A finding about the add-to-cart button, the buy button, price, variants, returns, shipping, guarantees or anything "near the buy button" is about the MAIN product: pick a "buybox" element, and the element marked "MAIN add-to-cart button" when the finding is about the button or what sits near it, whatever text that button shows (it may read "Select a size"). ' +
     'Never pick an "other-product" element unless the finding is about recommendations, cross-sells or product cards. ' +
+    'Named areas come first when they fit: a finding about the price, VAT, discounts or price per unit goes on "MAIN price", never on the title; ' +
+    'a finding about photos, angles, close-ups, packshots, image proportions or a product video (page area Gallery) goes on "MAIN gallery"; ' +
+    'a finding about sizes, fit advice, a size guide or sold-out sizes goes on "MAIN size picker" (or the size guide link when the finding is only about that link). ' +
+    'Each finding has a page area from the checklist: stay inside it (Header, Footer, Gallery, Buy box...). ' +
     'For each finding, pick the ONE element the finding is about. If something is missing, pick the element where it should be added ' +
     '(e.g. missing trust badges or free-shipping message → the main add-to-cart button; missing benefits → the product title; missing reviews near title → the product title). ' +
     'Prefer elements in the main product area over header or footer. Never park a finding on the header, menu or breadcrumb unless it is about navigation. ' +
@@ -554,7 +603,9 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
       .filter((p) => {
         const n = (perEl.get(p.element as string) ?? 0) + 1
         perEl.set(p.element as string, n)
-        return n <= 3
+        // named areas (price, gallery, size picker, main button) legitimately carry several findings
+        const kind = byId.get(p.element as string)?.kind || ''
+        return n <= (kind.startsWith('MAIN') ? 6 : 3)
       })
       .map((p) => ({ findingId: p.finding as string, box: byId.get(p.element as string)!.box }))
   } catch (e) {
