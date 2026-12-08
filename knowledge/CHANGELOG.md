@@ -21,6 +21,9 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 - **What:** the scan reads the product price's currency (structured data, meta tags, Shopify analytics) and the
   results page and results email show the monthly amount in it ($, £, €…). No conversion: the /start revenue
   answers are rough ranges. Euros when the currency cannot be read.
+- **Home currency, not the shopper-facing one:** the scanner runs in Frankfurt, so stores with country pricing
+  show it EU prices. The structured data's currency is the store's home currency (what the owner counts
+  revenue in): Allbirds comes out in $, State of Art in €.
 - **Later:** show the /start revenue ranges in the visitor's currency (website repo).
 
 ### Free scan: 50 checkpoints, chosen on lab evidence
