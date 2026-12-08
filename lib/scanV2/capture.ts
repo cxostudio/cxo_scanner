@@ -2621,7 +2621,8 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
   }
   sweepStaleProfiles()
   // Google's speed data takes 20 to 50 seconds: ask now, read it at the end
-  const psiP = opts.extended ? pageSpeed(rawUrl).catch((e) => ({ error: String((e as Error)?.message || e).slice(0, 80) })) : null
+  // (free scans too since Dec 2026: Core Web Vitals and image weight are free-scan checkpoints)
+  const psiP: Promise<unknown> = pageSpeed(rawUrl).catch((e) => ({ error: String((e as Error)?.message || e).slice(0, 80) }))
   const browser = opts.remote ? await remoteBrowser() : await launchPuppeteerBrowser({ windowSizeArg: `--window-size=${DESKTOP.width},${DESKTOP.height}` })
   try {
     // Desktop first, then mobile: one tab at a time keeps the serverless browser within memory.
@@ -2729,7 +2730,7 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         const mobileMax = Math.min(MOBILE_MAX, Math.max(MOBILE.tiles, Math.ceil((mobileH * (await shareP)) / MOBILE.height)))
         mobileTiles = await tiles(mobile, 'mobile', MOBILE.width, MOBILE.height, mobileMax)
         if (bannerShot) mobileTiles.push({ label: 'mobile first screen as it opens, with the cookie banner (only for the cookie banner check)', dataUrl: `data:image/jpeg;base64,${bannerShot}` })
-        if (opts.extended && detectPageTypeFromUrl(finalUrl) === 'product') mobileFacts.stickyAtc = await measureStickyAtc(mobile).catch(() => null)
+        if (detectPageTypeFromUrl(finalUrl) === 'product') mobileFacts.stickyAtc = await measureStickyAtc(mobile).catch(() => null)
         mobileFacts.headerSearch = await measureHeaderSearch(mobile).catch(() => null)
         // the hero can be a slider on phones only (some themes show one slide on desktop)
         if (homePath) mobileFacts.heroMotion = await heroMotion(mobile).catch(() => undefined)
@@ -2747,8 +2748,9 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         mobileFacts.popup = popup
         mobileFacts.footerTargets = await measureFooterTargets(mobile).catch(() => null)
         mobileFacts.videos = await readVideos(mobile).catch(() => null)
+        // the opened mobile menu: free scans too (mobile menu and account link are free-scan checkpoints)
+        menuTile = await mobileMenu(mobile, MOBILE.width, MOBILE.height).catch(() => undefined)
         if (opts.extended) {
-          menuTile = await mobileMenu(mobile, MOBILE.width, MOBILE.height).catch(() => undefined)
           // back to a clean page before the cart (the open menu would sit over the cart icon)
           if (menuTile && itemInCart) {
             await mobile.goto(rawUrl, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {})
@@ -2919,7 +2921,11 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
       desktopCheckout = r.desktop
       mobileCheckout = r.mobile
     }
-    if (psiP) (facts as Record<string, unknown>).pageSpeed = await psiP
+    // the paid report waits for Google; a free scan waits at most until 45 s after the start, then goes
+    // on without it (the speed checkpoints say "couldn't check") so a slow Google never slows the scan
+    const psiCap = opts.extended ? null : new Promise<{ error: string }>((res) => setTimeout(() => res({ error: 'PageSpeed took too long' }), Math.max(0, 45000 - (Date.now() - t0))))
+    ;(facts as Record<string, unknown>).pageSpeed = await (psiCap ? Promise.race([psiP, psiCap]) : psiP)
+    mark('pageSpeedWait')
 
     return {
       url: rawUrl,
