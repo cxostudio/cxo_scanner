@@ -32,7 +32,7 @@ const DESKTOP_UA =
 const MAX_ELEMENTS = 140
 
 type Box = { x: number; y: number; w: number; h: number }
-type Candidate = { id: string; kind: string; text: string; box: Box }
+type Candidate = { id: string; kind: string; zone?: 'buybox' | 'other-product' | 'page'; text: string; box: Box }
 type Finding = { id: string; title: string; reason?: string }
 
 const CONSENT_WORDS = ['accept', 'allow all', 'agree', 'aceptar', 'accepter', 'tout accepter', 'akzeptieren', 'accetta', 'aceitar', 'ok', 'got it', 'alle akzeptieren', 'accepteren']
@@ -252,8 +252,40 @@ export async function POST(request: NextRequest) {
     }
     const { candidates, height } = await page.evaluate(
       (maxH: number, maxN: number) => {
-        const out: { id: string; kind: string; text: string; box: { x: number; y: number; w: number; h: number } }[] = []
+        type Zone = 'buybox' | 'other-product' | 'page'
+        const out: { id: string; kind: string; zone: Zone; text: string; box: { x: number; y: number; w: number; h: number } }[] = []
         const seen = new Set<Element>()
+        // Where the main product's buy box is, so findings about "the add-to-cart button" don't land on a
+        // "complete the look" card's button (skims.com: the real button reads "Select a size").
+        const OTHER = '[class*="recommend" i], [class*="related" i], [class*="upsell" i], [class*="complete-the-look" i], [class*="shop-the-look" i], [class*="styled" i], [class*="you-may" i], [class*="cross-sell" i], [class*="crosssell" i], [class*="product-card" i], [class*="productcard" i], [class*="card-product" i], [class*="product-grid" i], [class*="recently" i]'
+        const h1 = document.querySelector('h1')
+        const h1Box = h1?.getBoundingClientRect()
+        const near = (el: Element) => {
+          if (!h1Box) return 0
+          const r = el.getBoundingClientRect()
+          return Math.hypot(r.left - h1Box.left, r.top - h1Box.top)
+        }
+        const addRe = /add to (cart|bag|basket)|select (a )?size|buy now|in den warenkorb|ajouter au panier|in winkelwagen|añadir/i
+        const forms = Array.from(document.querySelectorAll('form[action*="/cart/add"], form[class*="product-form" i], form[id*="product-form" i]'))
+          .filter((f) => !f.closest(OTHER) && f.getBoundingClientRect().height > 20)
+        const buttons = Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], a'))
+          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && b.getBoundingClientRect().width > 60)
+        const anchor = (forms.length ? forms : buttons).sort((a, b) => near(a) - near(b))[0] || null
+        // the buy box: the smallest block around the anchor that also holds the title, when that block stays a column
+        let buybox: Element | null = anchor
+        if (anchor && h1) {
+          let el: Element | null = anchor
+          while (el && el !== document.body) {
+            if (el.contains(h1)) {
+              const r = el.getBoundingClientRect()
+              if (r.height < 2600 && r.width < window.innerWidth * 0.75) buybox = el
+              break
+            }
+            el = el.parentElement
+          }
+        }
+        const zoneOf = (el: Element): Zone => (buybox && buybox.contains(el) ? 'buybox' : el.closest(OTHER) ? 'other-product' : 'page')
+        const mainCta = anchor ? (anchor.matches('form') ? anchor.querySelector('[type="submit"], button[name="add"], button') : anchor) : null
         const rule = (sel: string, kind: string) => ({ sel, kind })
         const rules = [
           rule('h1', 'title'),
@@ -275,7 +307,7 @@ export async function POST(request: NextRequest) {
         ]
         for (const { sel, kind } of rules) {
           for (const el of Array.from(document.querySelectorAll(sel))) {
-            if (out.length >= maxN) break
+            if (out.length >= maxN * 2) break
             if (seen.has(el)) continue
             const r = el.getBoundingClientRect()
             const y = r.top + window.scrollY
@@ -285,10 +317,16 @@ export async function POST(request: NextRequest) {
             if (kind === 'image' && (r.width < 120 || r.height < 120)) continue
             seen.add(el)
             const text = ((el as HTMLElement).innerText || el.getAttribute('alt') || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60)
-            out.push({ id: `e${out.length + 1}`, kind, text, box: { x: Math.round(r.left + window.scrollX), y: Math.round(y), w: Math.round(r.width), h: Math.round(r.height) } })
+            out.push({ id: `e${out.length + 1}`, kind: el === mainCta ? 'MAIN add-to-cart button' : kind, zone: zoneOf(el), text, box: { x: Math.round(r.left + window.scrollX), y: Math.round(y), w: Math.round(r.width), h: Math.round(r.height) } })
           }
         }
-        return { candidates: out, height: Math.min(maxH, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)) }
+        if (mainCta && !seen.has(mainCta)) {
+          const r = mainCta.getBoundingClientRect()
+          out.unshift({ id: 'e0', kind: 'MAIN add-to-cart button', zone: 'buybox', text: ((mainCta as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60), box: { x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height) } })
+        }
+        const rank = { buybox: 0, page: 1, 'other-product': 2 } as const
+        const kept = out.map((c, i) => ({ c, i })).sort((a, b) => rank[a.c.zone] - rank[b.c.zone] || a.i - b.i).slice(0, maxN).map((x) => x.c)
+        return { candidates: kept, height: Math.min(maxH, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)) }
       },
       MAX_HEIGHT,
       MAX_ELEMENTS,
@@ -448,11 +486,14 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
     debug.push(apiKey ? 'no elements' : 'no OPENROUTER_API_KEY')
     return []
   }
-  const list = candidates.map((c) => `${c.id} | ${c.kind} | "${c.text}" | x${c.box.x} y${c.box.y} ${c.box.w}x${c.box.h}`).join('\n')
+  const list = candidates.map((c) => `${c.id} | ${c.zone ?? 'page'} | ${c.kind} | "${c.text}" | x${c.box.x} y${c.box.y} ${c.box.w}x${c.box.h}`).join('\n')
   const asked = findings.map((f) => `${f.id} | ${f.title}${f.reason ? ` | what we saw: ${f.reason.slice(0, 220)}` : ''}`).join('\n')
   const system =
     `You place conversion-audit findings on a screenshot of an e-commerce product page, seen on ${device === 'mobile' ? 'a phone' : 'a desktop screen'}. ` +
-    'You get the page screenshot, a list of page elements (id | kind | text | position in px on the screenshot) and a list of findings. ' +
+    'You get the page screenshot, a list of page elements (id | zone | kind | text | position in px on the screenshot) and a list of findings. ' +
+    'Zones: "buybox" is the main product being sold (title, price, variants, the main add-to-cart button and the lines around it); "other-product" is another product\'s card (complete the look, styled with, recommendations, recently viewed); "page" is everything else. ' +
+    'A finding about the add-to-cart button, the buy button, price, variants, returns, shipping, guarantees or anything "near the buy button" is about the MAIN product: pick a "buybox" element, and the element marked "MAIN add-to-cart button" when the finding is about the button or what sits near it, whatever text that button shows (it may read "Select a size"). ' +
+    'Never pick an "other-product" element unless the finding is about recommendations, cross-sells or product cards. ' +
     'For each finding, pick the ONE element the finding is about. If something is missing, pick the element where it should be added ' +
     '(e.g. missing trust badges or free-shipping message → the main add-to-cart button; missing benefits → the product title; missing reviews near title → the product title). ' +
     'Prefer elements in the main product area over header or footer. Never park a finding on the header, menu or breadcrumb unless it is about navigation. ' +
@@ -461,7 +502,7 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
   try {
     const openRouter = new OpenRouter({ apiKey })
     // the provider fails now and then ("Provider returned error"): try again, then a second model
-    const models = [process.env.OPENROUTER_LOCATE_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash']
+    const models = [process.env.OPENROUTER_LOCATE_MODEL || 'google/gemini-3.7-flash', 'google/gemini-3.7-flash', 'google/gemini-2.5-pro']
     let res: unknown = null
     let lastErr: unknown = null
     for (const model of models) {
