@@ -1,6 +1,8 @@
 // Start the full report purchase (€89, or €69 in the first hour): GET /scan/api/checkout?url=&email=&lab=&back=<origin>
 // Creates a Stripe Checkout session and sends the buyer to Stripe's payment page.
 // After paying, Stripe sends them to /scan/order?session_id=…; a cancel goes back to the results.
+import { PAID_REPORT_PUBLIC } from '@/lib/paidReport'
+import { isTestEmail } from '@/lib/conversionCheckpoints/pageType'
 import { NextRequest, NextResponse } from 'next/server'
 import { reportEligibility } from '@/lib/fullReport/eligible'
 import type Stripe from 'stripe'
@@ -14,6 +16,8 @@ export async function GET(req: NextRequest) {
   const storeUrl = (q.get('url') || '').slice(0, 300)
   const email = (q.get('email') || '').trim().slice(0, 200)
   const lab = (q.get('lab') || '').slice(0, 80)
+  // the paid report is not sold to the public for now (lib/paidReport): only CXO studio test emails get through
+  if (!PAID_REPORT_PUBLIC && !isTestEmail(email)) return NextResponse.json({ error: 'The full report is not available yet.' }, { status: 404 })
   // the /start answers, so the report shows the money at stake and offers a call to stores that qualify
   const answer = (k: string) => (q.get(k) || '').slice(0, 60)
   const origin = safeOrigin(q.get('back'), req.nextUrl.origin)

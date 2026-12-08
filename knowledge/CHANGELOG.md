@@ -1,0 +1,55 @@
+# Scanner changelog
+
+What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons per checkpoint are in
+`knowledge/checkpoints/` (nightly snapshot); this file is for decisions about the engine and the offer.
+
+## 8 Dec 2026: launch on LinkedIn
+
+### Paid report hidden from the public
+- **Why:** the LinkedIn lead-magnet launch (9 Dec) only promotes the free scan; the paid report is not ready to sell.
+- **What:** one switch, `NEXT_PUBLIC_PAID_REPORT` (`lib/paidReport.ts`), off by default. Off means:
+  - results page: no "full report" sentences, counts, locked rows, offer, price or "Get the full report" step;
+  - stores at €50k/month and up keep "Book my CRO Audit call"; stores under €50k get **no next step**;
+  - results email: no report line; the €69 offer follow-up email is not sent;
+  - `/api/checkout` refuses everyone except CXO studio test emails.
+- **Still works:** report links (`/scan/report?id=…`) and creating a report without payment for CXO studio
+  emails (`POST /scan/api/report/test`), used for the UGC creators.
+- **Undo:** set `NEXT_PUBLIC_PAID_REPORT=on` in Vercel (Production) and redeploy.
+
+### Money in the store's own currency
+- **Why:** "€15k per month" on a US store reads as "not for me". The amount follows the store, the ad copy never names a currency.
+- **What:** the scan reads the product price's currency (structured data, meta tags, Shopify analytics) and the
+  results page and results email show the monthly amount in it ($, £, €…). No conversion: the /start revenue
+  answers are rough ranges. Euros when the currency cannot be read.
+- **Later:** show the /start revenue ranges in the visitor's currency (website repo).
+
+### Free scan: 50 checkpoints, chosen on lab evidence
+- 7 pulled (2+ false fails in the lab): mobile search, gallery proportions, variant tap size, desktop thumbnails,
+  packshot background, installments, footer payment logos. They stay in the paid report.
+- Added (0 false fails): sticky add-to-cart bar, images light, body text readable, tap targets, reviews fit,
+  page fits the phone screen, page stays stable while loading.
+- Airtable "Free scan readiness" (Keep / Fix / Pull) decides from now on.
+
+### Free scan capture
+- The light capture now also opens the mobile menu, tests the sticky add-to-cart bar and measures tap targets
+  (all three ran in the paid report only). No measurable extra wait.
+- Google PageSpeed stays paid-report only: in the free scan it added 10 to 22 s and timed out on 2 of 3 stores.
+  Core Web Vitals left the free scan for that reason. Airtable field "Free scan vs paid report" records every
+  checkpoint checked differently in the two.
+
+### Pins
+- The buy box, the price, the whole gallery and the size picker are found on the page; buy-box findings never
+  land on another product's card; each finding stays in its Airtable "Page area".
+
+### Lab knowledge owned
+- Lab numbers and written lessons sync to Airtable (Lab labelled / accuracy / false fails / unstable / second
+  judge / verdict / lessons), from the lab's "Sync to Airtable" button and nightly.
+- Nightly GitHub workflow saves rules, accuracy, lessons and labels to `knowledge/`.
+
+### Score
+- "Not relevant" and "couldn't check" never count as a pass. More than 20% "couldn't check": no score, no lead
+  email, alert to info@cxo.studio.
+
+### AI model
+- `google/gemini-2.5-flash` was retired on OpenRouter (every AI check came back "couldn't check").
+  Main model `google/gemini-3.7-flash`, backup `google/gemini-2.5-pro` when a model is gone.

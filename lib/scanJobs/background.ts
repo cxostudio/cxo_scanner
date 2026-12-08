@@ -90,7 +90,7 @@ export async function runInBackground(job: ScanJob): Promise<void> {
     const rules = resolvedFrom || !rulesHint ? await rulesFor(url) : rulesHint
     await mergeAnswers(job.id, { scanUrl: url, resolvedFrom, resolvedHow })
     const pageOnly = rules.filter((r) => { const ids = (r.pageTypeIds || []).map((x) => x.toLowerCase()); return !(ids.length && ids.every((x) => x === CART)) }).length
-    let data: { results?: unknown[]; previews?: { desktop: string | null; mobile: string | null }; timings?: Record<string, unknown>; error?: string } = {}
+    let data: { results?: unknown[]; currency?: string; previews?: { desktop: string | null; mobile: string | null }; timings?: Record<string, unknown>; error?: string } = {}
     let status = 0
     for (let attempt = 1; attempt <= 2; attempt++) {
       if (attempt === 2) await moveStatus(job.id, 'judging', 'capturing').catch(() => false)
@@ -112,7 +112,7 @@ export async function runInBackground(job: ScanJob): Promise<void> {
     const snap: ScanSnapshot = {
       results, scanUrl: url, revenue: a.revenue, aov: a.aov, cr: a.cr, locale: latest.locale,
       pageChecks: pageOnly || rules.length, resolvedFrom: a.resolvedFrom ?? resolvedFrom, resolvedHow: a.resolvedHow ?? resolvedHow, labId: null,
-      previewDesktop: data.previews?.desktop ?? null, previewMobile: data.previews?.mobile ?? null,
+      previewDesktop: data.previews?.desktop ?? null, previewMobile: data.previews?.mobile ?? null, currency: typeof data.currency === 'string' ? data.currency : undefined,
     }
     // where the time went (lab diagnostics, speed work)
     await mergeAnswers(job.id, { timing: { resolveMs, ...(data.timings || {}), combineMs: Date.now() - t2, totalMs: Date.now() - t0 } } as NonNullable<ScanJob['answers']>)
@@ -138,7 +138,7 @@ export async function judgeInBackground(job: ScanJob): Promise<void> {
     const url = job.answers?.scanUrl || abs(job.url)
     const rules = await rulesFor(url)
     const pageOnly = rules.filter((r) => { const ids = (r.pageTypeIds || []).map((x) => x.toLowerCase()); return !(ids.length && ids.every((x) => x === CART)) }).length
-    let data: { results?: unknown[]; previews?: { desktop: string | null; mobile: string | null }; error?: string } = {}
+    let data: { results?: unknown[]; currency?: string; previews?: { desktop: string | null; mobile: string | null }; error?: string } = {}
     for (let attempt = 1; attempt <= 2; attempt++) {
       const res = await fetch(api('/scan'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, rules, scanId: job.scan_id, phase: 'judge' }) })
       data = await res.json().catch(() => ({}))
@@ -156,7 +156,7 @@ export async function judgeInBackground(job: ScanJob): Promise<void> {
     const snap: ScanSnapshot = {
       results, scanUrl: url, revenue: a.revenue, aov: a.aov, cr: a.cr, locale: latest.locale,
       pageChecks: pageOnly || rules.length, resolvedFrom: a.resolvedFrom, resolvedHow: a.resolvedHow, labId: null,
-      previewDesktop: data.previews?.desktop ?? null, previewMobile: data.previews?.mobile ?? null,
+      previewDesktop: data.previews?.desktop ?? null, previewMobile: data.previews?.mobile ?? null, currency: typeof data.currency === 'string' ? data.currency : undefined,
     }
     await completeJob(job.id, snap)
     await deleteEvidence(job.scan_id)

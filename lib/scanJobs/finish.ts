@@ -4,7 +4,8 @@ import { reportEligibility } from '@/lib/fullReport/eligible'
 import { buildResultsEmail } from '@/lib/email/resultsEmail'
 import { detectPageTypeFromUrl } from '@/lib/conversionCheckpoints/pageType'
 import { sendEmail } from '@/lib/email/send'
-import { estimate, eur } from '@/lib/estimate'
+import { estimate, eur, shortMoney } from '@/lib/estimate'
+import { PAID_REPORT_PUBLIC } from '@/lib/paidReport'
 import { isQualified, lowCoverage, scoreOf, type ScanResult } from '@/lib/report'
 import { callLink } from '@/lib/call'
 
@@ -12,8 +13,10 @@ import { callLink } from '@/lib/call'
 const SITES = [/^https:\/\/(www\.)?cxo\.studio$/, /^https:\/\/cxo-studio-[a-z0-9-]+\.vercel\.app$/, /^https:\/\/audit\.cxo\.studio$/, /^https:\/\/cxo-scanner-[a-z0-9-]+\.vercel\.app$/]
 export const siteOrigin = (o: string | null | undefined) => (o && SITES.some((r) => r.test(o)) ? o : 'https://cxo.studio')
 
-const shortEur = (n: number, fr: boolean) => {
-  if (n < 1000) return eur(n)
+const shortEur = (n: number, fr: boolean, currency?: string) => {
+  // the store's own currency (snapshot.currency); the French '15 k€' form for euros only
+  if (currency && currency !== 'EUR') return shortMoney(n, currency)
+  if (n < 1000) return eur(n, 0, 'EUR')
   const k = (Math.round(n / 100) / 10).toString().replace(/\.0$/, '')
   return fr ? `${k.replace('.', ',')} k€` : `€${k}k`
 }
@@ -42,13 +45,14 @@ export function resultsEmailFor(job: ScanJob, snap: ScanSnapshot, opts: { report
   return buildResultsEmail({
     locale: fr ? 'fr' : 'en', host,
     page: detectPageTypeFromUrl(/^https?:/i.test(snap.scanUrl || '') ? snap.scanUrl : `https://${snap.scanUrl || job.url}`),
-    euroPerMonth: est ? shortEur(est.lift10, fr) : '',
+    euroPerMonth: est ? shortEur(est.lift10, fr, snap.currency) : '',
     score: scoreOf(scored), toFix: failed.length, checked: base.length,
     easyHigh: failed.filter((r) => r.checkpoint?.priority === 'High' && r.checkpoint?.difficulty === 'Easy').length,
     top,
     resultsUrl: `${origin}${opts.link || `/scan/results?id=${job.id}`}`,
     report: opts.report,
-    reportOk: opts.reportOk,
+    // the paid report hidden from the public (lib/paidReport): no report line in the email
+    reportOk: PAID_REPORT_PUBLIC ? opts.reportOk : false,
     callUrl: callLink({ source: 'email-results', email: job.email, store: host, locale: fr ? 'fr' : 'en' }),
     qualified: isQualified(snap.revenue || ''),
     logoUrl: 'https://audit.cxo.studio/scan/cxo_studio_logo.png',

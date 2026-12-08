@@ -85,6 +85,7 @@ type Money = {
 export function YourPath({
   money,
   qualified,
+  paidReport = true,
   checked,
   toFix,
   eur,
@@ -99,6 +100,8 @@ export function YourPath({
 }: {
   money: Money | null;
   qualified: boolean;
+  /** the paid report is sold to the public (lib/paidReport); off: no report step, nothing below €50k */
+  paidReport?: boolean;
   checked: number;
   toFix: number;
   eur: (n: number) => string;
@@ -274,8 +277,11 @@ export function YourPath({
 
   const ease = "cubic-bezier(.22,1,.36,1)";
 
+  // paid report hidden and the store under €50k/month: no next step, only the disclaimer
+  const showPath = paidReport || qualified;
   return (
     <>
+      {showPath && (
       <section id="full-report"
         ref={ref}
         className="rounded-[var(--radius-xl)] bg-[var(--bg-subtle)] p-6 sm:p-10"
@@ -338,7 +344,7 @@ export function YourPath({
             </li>
 
             {/* 2. next: one path only. From €50k/month the call, below it the full report (lib/report isQualified) */}
-            {!qualified && (
+            {!qualified && paidReport && (
             <li className="relative grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 pb-8">
               <span
                 className="relative z-[1] grid h-7 w-7 place-items-center rounded-full border text-[13px] font-bold"
@@ -416,7 +422,7 @@ export function YourPath({
                     </p>
                     <List
                       items={[
-                        "Full-funnel CRO Audit, every leak priced in euros",
+                        "Full-funnel CRO Audit, every leak priced in revenue",
                         "A/B testing of offers, UX and design",
                         "Implementation by our in-house developers",
                         "Weekly reports and a strategy call",
@@ -456,6 +462,7 @@ export function YourPath({
           </ol>
         </div>
       </section>
+      )}
       <p className="mx-auto mt-6 max-w-[640px] text-center text-[13px] leading-[1.6] text-[var(--text-muted)]">
         This scan is done by AI against our CRO checklist. In our tests it
         agrees with a CRO specialist on about 9 checkpoints in 10, so it can get
