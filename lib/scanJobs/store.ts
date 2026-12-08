@@ -14,6 +14,8 @@ export type ScanSnapshot = {
   cr?: string
   locale?: string
   pageChecks?: number
+  /** the store's currency, from its product price (ISO code), for the money shown on the results */
+  currency?: string
   resolvedFrom?: string
   resolvedHow?: string
   labId?: string | null

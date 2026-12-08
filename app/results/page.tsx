@@ -11,7 +11,8 @@ import { LockedFindings } from '../components/LockedFindings'
 import { LockedRow, FullStoreOffer, LockedBlock } from '../components/PitchMockups'
 import { api, asset } from '@/lib/base'
 import { detectPageTypeFromUrl, type UrlPageType } from '@/lib/conversionCheckpoints/pageType'
-import { estimate, eur, type Estimate } from '@/lib/estimate'
+import { estimate, eur, setCurrency, shortMoney, type Estimate } from '@/lib/estimate'
+import { PAID_REPORT_PUBLIC } from '@/lib/paidReport'
 import { useOffer } from '../components/useOffer'
 import { Segmented } from '../components/Segmented'
 import { PageView, LoadingPill, Num, Pass, MonitorIcon, PhoneIcon, type Device, type Located, type LocateState } from '../components/PinnedPage'
@@ -59,7 +60,7 @@ const tone = (ratio: number) => toneOf(ratio * 100)
 
 const PAGE_NAME: Record<UrlPageType, string> = { product: 'Product page', homepage: 'Homepage', category: 'Collection page', other: 'Page' }
 
-const shortEur = (n: number) => (n >= 1000 ? `€${(Math.round(n / 100) / 10).toString().replace(/\.0$/, '')}k` : eur(n))
+const shortEur = (n: number) => shortMoney(n)
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -75,7 +76,7 @@ function hydrate(snap: Record<string, unknown>) {
   try { Object.keys(ls).filter((k) => k.startsWith('scanLocate')).forEach((k) => ls.removeItem(k)) } catch { /* ignore */ }
   put('scanResults', snap.results); put('scanUrl', snap.scanUrl)
   put('scanRevenue', snap.revenue); put('scanAov', snap.aov); put('scanCr', snap.cr); put('scanLocale', snap.locale)
-  put('scanPageChecks', snap.pageChecks ? String(snap.pageChecks) : ''); put('scanResolvedFrom', snap.resolvedFrom); put('scanResolvedHow', snap.resolvedHow); put('scanLabId', snap.labId)
+  put('scanCurrency', snap.currency); put('scanPageChecks', snap.pageChecks ? String(snap.pageChecks) : ''); put('scanResolvedFrom', snap.resolvedFrom); put('scanResolvedHow', snap.resolvedHow); put('scanLabId', snap.labId)
   for (const [k, v] of [['scanPreviewDesktop', snap.previewDesktop], ['scanPreviewMobile', snap.previewMobile], ['lastScreenshot', snap.previewDesktop]] as const) {
     try { if (typeof v === 'string' && v) ss.setItem(k, v); else ss.removeItem(k) } catch { /* ignore */ }
   }
@@ -151,7 +152,8 @@ function ResultsView() {
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [visible, setVisible] = useState(10)
   // pitch mockups for the free scan: '' (current), 'b' (locked rows in the list), 'cd' (findings free, fixes and the rest of the store paid)
-  const [gate, setGate] = useState<'' | 'b' | 'cd'>('cd')
+  // the paid report hidden from the public (lib/paidReport): no locked rows, offer or report pitch
+  const [gate, setGate] = useState<'' | 'b' | 'cd'>(PAID_REPORT_PUBLIC ? 'cd' : '')
   const [labId, setLabId] = useState<string | null>(null)
   // the 1-hour offer after the first free scan (server-side; lab scans see the regular price)
   const offer = useOffer(email, !labId)
@@ -165,6 +167,8 @@ function ResultsView() {
 
   useEffect(() => {
     try {
+      // money in the store's own currency (read from its product price by the scan)
+      setCurrency(localStorage.getItem('scanCurrency'))
       const rev = localStorage.getItem('scanRevenue') || ''
       setRevenueBand(rev)
       setNumbers(estimate(rev, localStorage.getItem('scanAov') || '', localStorage.getItem('scanCr') || ''))
@@ -175,7 +179,7 @@ function ResultsView() {
       fetch(api('/report-coverage?lite=1')).then((r) => r.json()).then((c: { total?: number }) => c?.total && setPageTotal(c.total)).catch(() => {})
       setLabId(localStorage.getItem('scanLabId'))
       const g = new URLSearchParams(window.location.search).get('gate')
-      if (g === 'b' || g === 'cd') setGate(g)
+      if (PAID_REPORT_PUBLIC && (g === 'b' || g === 'cd')) setGate(g)
       else if (g === 'a') setGate('')
       const raw = localStorage.getItem('scanResults')
       if (raw) {
@@ -242,11 +246,11 @@ function ResultsView() {
     const shown = free ? results.filter((r) => r.freeScan) : results
     // a free scan judges only the free checks: the page's other Live checks were not run. Their issues
     // are counted (never named, never guessed as issues) and shown as one locked block.
-    const freeOnly = free && results.every((r) => r.freeScan) && pageTotal > results.length
+    const freeOnly = PAID_REPORT_PUBLIC && free && results.every((r) => r.freeScan) && pageTotal > results.length
     const remaining = freeOnly ? pageTotal - results.length : 0
     // one locked block, right after the free findings (before the passed checks)
     const teaser: ScanResult[] = remaining > 0 ? [{ ruleId: 'teaser-block', ruleTitle: '', passed: false, reason: '', status: 'fail' } as unknown as ScanResult] : []
-    const locked = free ? (freeOnly ? teaser : results.filter((r) => !r.freeScan && r.status === 'fail')) : []
+    const locked = free && PAID_REPORT_PUBLIC ? (freeOnly ? teaser : results.filter((r) => !r.freeScan && r.status === 'fail')) : []
     const lockedIssues = locked.length
     // "couldn't check" answers are never shown as failures or counted in the score
     const unknown = shown.filter((r) => r.status === 'unknown').length
@@ -555,7 +559,7 @@ function ResultsView() {
                 </div>
                 {/* free scan: the other findings exist but stay in the full report */}
                 {/* free scan: this section only gives the findings; the report is pitched in "What's next" */}
-                {gate && report.freeOnly ? null : gate ? (
+                {!PAID_REPORT_PUBLIC ? null : gate && report.freeOnly ? null : gate ? (
                   <FullStoreOffer variant={gate} pageKey={detectPageTypeFromUrl(/^https?:\/\//i.test(url) ? url : `https://${url}`)} toFix={report.toFix} fixesShown={report.failed.length} lockedCount={report.freeOnly ? report.remaining : report.locked.length} estimated={report.freeOnly} freeRun={report.freeRun} ran={results.map((r) => ({ id: r.ruleId, failed: r.status === 'fail' }))} qualified={qualified} buyUrl={buyUrl} callUrl={callLink({ source: 'free-scan', email, store: url })} price={offer.price} offer={offer} />
                 ) : (
                 <LockedFindings
@@ -576,6 +580,7 @@ function ResultsView() {
           <YourPath
             money={numbers}
             qualified={qualified}
+            paidReport={PAID_REPORT_PUBLIC}
             checked={report ? (report.freeOnly ? report.freeRun : report.checked) : 0}
             total={report?.freeOnly ? report.pageChecks : 0}
             toFix={report ? (report.freeOnly ? report.failed.length : report.toFix) : 0}

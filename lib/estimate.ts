@@ -42,6 +42,17 @@ export function estimate(revenueBand: string, aovBand: string, crBand: string): 
   return out;
 }
 
-export const eur = (n: number, digits = 0) =>
-  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
+// Amounts are shown in the scanned store's own currency (read from its product price); euros when
+// it could not be read. The /start answers are rough ranges, so no conversion is applied.
+let pageCurrency = "EUR";
+export const setCurrency = (c?: string | null) => { pageCurrency = /^[A-Z]{3}$/.test(String(c || "").toUpperCase()) ? String(c).toUpperCase() : "EUR"; };
+export const eur = (n: number, digits = 0, currency?: string) =>
+  new Intl.NumberFormat(currency === "EUR" || (!currency && pageCurrency === "EUR") ? "en-IE" : "en-US", { style: "currency", currency: currency || pageCurrency, maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
+/** "€15k", "$15k", "£15k": the short form for headlines. */
+export const shortMoney = (n: number, currency?: string) => {
+  if (n < 1000) return eur(n, 0, currency);
+  const k = (Math.round(n / 100) / 10).toString().replace(/\.0$/, "");
+  const sym = new Intl.NumberFormat("en-US", { style: "currency", currency: currency || pageCurrency, maximumFractionDigits: 0 }).formatToParts(0).find((p) => p.type === "currency")?.value || "€";
+  return `${sym}${k}k`;
+};
 export const num = (n: number) => new Intl.NumberFormat("en-IE", { maximumFractionDigits: 0 }).format(Math.round(n / 100) * 100);

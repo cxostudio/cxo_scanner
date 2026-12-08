@@ -15,6 +15,7 @@ import { sendEmail } from '@/lib/email/send'
 import { estimate, eur } from '@/lib/estimate'
 import { isQualified, type ScanResult } from '@/lib/report'
 import { offerFor } from '@/lib/offer'
+import { PAID_REPORT_PUBLIC } from '@/lib/paidReport'
 import { reportEligibility } from '@/lib/fullReport/eligible'
 import { bookedEmails } from '@/lib/calls/bookings'
 import { callLink } from '@/lib/call'
@@ -110,7 +111,8 @@ export async function runFollowups(opts: { dry?: boolean; now?: number } = {}): 
     if (booked.has(email)) continue
     const qualified = isQualified(j.answers?.revenue || (j.snapshot as ScanSnapshot).revenue || '')
     const a = age(j)
-    if (!qualified && a >= 44 * MIN && a <= 60 * MIN && !had.has(`${email}|offer`) && !buyers.has(email)) latest.set(`${email}|offer`, j)
+    // the €69 offer email only while the paid report is sold to the public (lib/paidReport)
+    if (PAID_REPORT_PUBLIC && !qualified && a >= 44 * MIN && a <= 60 * MIN && !had.has(`${email}|offer`) && !buyers.has(email)) latest.set(`${email}|offer`, j)
     if (qualified && a >= DAY && a <= 2 * DAY && !had.has(`${email}|call1`)) latest.set(`${email}|call1`, j)
     if (qualified && a >= 5 * DAY && a <= 7 * DAY && had.has(`${email}|call1`) && !had.has(`${email}|call2`)) latest.set(`${email}|call2`, j)
   }
