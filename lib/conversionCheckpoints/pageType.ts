@@ -55,8 +55,10 @@ export function detectPageTypeFromUrl(url: string): UrlPageType {
   }
 }
 
-/** Test mode: CXO studio addresses and any +test address also run Draft checkpoints. */
+/** Test mode (lab view, Draft checkpoints, homepage scanned as is): CXO studio addresses only.
+ *  +test addresses used to get it too, until a UGC creator recorded the test mode instead of what
+ *  visitors see (Gymshark, 9 Dec): they now get the visitor flow without limits (lib/usage/creators.ts). */
 export function isTestEmail(email: string | null | undefined): boolean {
   const e = (email || '').trim().toLowerCase()
-  return /@cxo\.studio$/.test(e) || /\+test[^@]*@/.test(e)
+  return /@cxo\.studio$/.test(e)
 }
