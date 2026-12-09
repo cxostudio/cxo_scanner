@@ -188,6 +188,11 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
   const verdicts = [...fresh.verdicts, ...Array.from(recalled.verdicts.values())]
   const usage = fresh.usage
   if (recalled.verdicts.size) console.log(`[scanV2] memory: ${recalled.verdicts.size} of ${aiRules.length} verdicts reused`)
+  // visible in the job's timings (lab diagnostics): how many answers came from memory, or why none did
+  if (opts.memory) {
+    const st = ((ev.facts as Record<string, unknown>).stageMs ||= {}) as Record<string, number>
+    st[recalled.verdicts.size ? 'memoryReused' : `memoryMiss_${(recalled as { miss?: string }).miss || 'rules'}`] = recalled.verdicts.size || 1
+  }
   // only the fresh ones are written back, with the recalled ones, so a page judged once keeps its answers
   if (opts.memory && fresh.verdicts.length) await remember(ev, aiRules, verdicts, niche)
   // never let the second judge break or stall a report page: at most 60 s more than the main judge

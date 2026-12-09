@@ -16,7 +16,7 @@ import { describe, V2_MODEL, type Rule, type Verdict, type Niche } from './judge
 const BUCKET = 'verdict-memory'
 const TTL_MS = 24 * 3600_000
 
-type Memory = { at: number; page: string; build: string; niche: Niche; verdicts: Record<string, { rule: string; verdict: Verdict }> }
+type Memory = { at: number; page: string; shape?: string; build: string; niche: Niche; verdicts: Record<string, { rule: string; verdict: Verdict }> }
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 const on = () => process.env.SCAN_MEMORY !== 'off' && !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -49,23 +49,29 @@ function pageFingerprint(ev: Evidence) {
   // what the judge got to see, too: the paid report's capture (cart, checkout, PageSpeed) never reuses the
   // free scan's answers, which were given without those pictures. Only these: the mobile menu picture comes
   // and goes between two scans of the same page, and broke the match (drsquatch.com, 9 Dec)
-  const shape = [ev.cartView || ev.cartPage?.length, ev.mobileCartView || ev.mobileCartPage?.length, ev.checkout?.length, ev.mobileCheckout?.length, (ev.facts as Record<string, unknown>)?.pageSpeed].map((x) => (x ? 1 : 0)).join('')
+  const shape = shapeOf(ev)
   return sha(`${shape}\n${norm(ev.text)}\n---\n${norm(ev.hiddenText)}`)
+}
+
+function shapeOf(ev: Evidence) {
+  return [ev.cartView || ev.cartPage?.length, ev.mobileCartView || ev.mobileCartPage?.length, ev.checkout?.length, ev.mobileCheckout?.length, (ev.facts as Record<string, unknown>)?.pageSpeed].map((x) => (x ? 1 : 0)).join('')
 }
 
 const build = () => `${process.env.VERCEL_GIT_COMMIT_SHA || 'local'}|${V2_MODEL()}`
 const ruleHash = (r: Rule) => sha(describe(r)).slice(0, 24)
 
 /** Verdicts still valid for this page and these checkpoints, by checkpoint id, and the niche they came with. */
-export async function recall(ev: Evidence, rules: Rule[]): Promise<{ verdicts: Map<string, Verdict>; niche?: Niche }> {
-  const none = { verdicts: new Map<string, Verdict>() }
-  if (!on()) return none
+export async function recall(ev: Evidence, rules: Rule[]): Promise<{ verdicts: Map<string, Verdict>; niche?: Niche; miss?: string }> {
+  const none = (miss: string) => ({ verdicts: new Map<string, Verdict>(), miss })
+  if (!on()) return none('off')
   try {
     const s = await store()
     const { data, error } = await s.download(`${pageKey(ev)}.json`)
-    if (error || !data) return none
+    if (error || !data) return none('new')
     const m = JSON.parse(await data.text()) as Memory
-    if (Date.now() - m.at > TTL_MS || m.page !== pageFingerprint(ev) || m.build !== build()) return none
+    if (Date.now() - m.at > TTL_MS) return none('old')
+    if (m.build !== build()) return none('build')
+    if (m.page !== pageFingerprint(ev)) return none(m.shape && m.shape !== shapeOf(ev) ? 'capture' : 'page')
     const verdicts = new Map<string, Verdict>()
     for (const r of rules) {
       const hit = m.verdicts[r.id]
@@ -74,7 +80,7 @@ export async function recall(ev: Evidence, rules: Rule[]): Promise<{ verdicts: M
     return { verdicts, niche: m.niche }
   } catch (e) {
     console.warn('[memory] recall failed', String(e).slice(0, 160))
-    return none
+    return none('error')
   }
 }
 
@@ -83,7 +89,7 @@ export async function remember(ev: Evidence, rules: Rule[], verdicts: Verdict[],
   if (!on() || !verdicts.length) return
   try {
     const byId = new Map(rules.map((r) => [r.id, r]))
-    const out: Memory = { at: keptAt || Date.now(), page: pageFingerprint(ev), build: build(), niche, verdicts: {} }
+    const out: Memory = { at: keptAt || Date.now(), page: pageFingerprint(ev), shape: shapeOf(ev), build: build(), niche, verdicts: {} }
     for (const v of verdicts) {
       const r = byId.get(v.id)
       if (r && (v.answer === 'pass' || v.answer === 'fail' || v.answer === 'na')) out.verdicts[v.id] = { rule: ruleHash(r), verdict: v }
