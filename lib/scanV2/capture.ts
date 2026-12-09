@@ -1354,6 +1354,7 @@ async function measureStickyAtc(page: Page) {
     await sleep(300)
     const main = (document.querySelector('form[action*="/cart/add"] [type="submit"], form[action*="/cart/add"] button[name="add"]') as HTMLElement | null) || (candidates()[0] as HTMLElement | undefined) || null
     if (!main) return null
+    const mainPinned = pinned(main)
     const top = main.getBoundingClientRect().top + window.scrollY
     window.scrollTo(0, top + window.innerHeight * 1.5)
     await sleep(1000)
@@ -1366,7 +1367,7 @@ async function measureStickyAtc(page: Page) {
     }
     const hit = candidates().find((b) => onTop(b) && pinned(b))
     window.scrollTo(0, 0)
-    return { sticky: !!hit, label: hit ? ((hit as HTMLElement).innerText || '').trim().slice(0, 40) : null }
+    return { sticky: !!hit, label: hit ? ((hit as HTMLElement).innerText || '').trim().slice(0, 40) : null, followsThenLeaves: !hit && mainPinned }
   })
 }
 
