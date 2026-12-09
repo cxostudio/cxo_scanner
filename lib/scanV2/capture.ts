@@ -2692,6 +2692,34 @@ export function homeUrl(url: string, country: string): string {
   }
 }
 
+/** When the page still shows another country (Shopify.country, set by Shopify Markets from our IP),
+ *  switch it the way a shopper does: Shopify's own country selector form (POST /localization), then back
+ *  to the page. Returns true only when it switched (the page then needs opening again). */
+export async function switchToHome(page: Page, home: { country: string; currency: string }, url: string): Promise<boolean> {
+  const shown = await page.evaluate(() => (window as unknown as { Shopify?: { country?: string } }).Shopify?.country || '').catch(() => '')
+  if (!shown || shown === home.country) return false
+  const back = (() => { try { const u = new URL(url); return u.pathname + u.search } catch { return '/' } })()
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null),
+    page.evaluate((country: string, returnTo: string) => {
+      const f = document.createElement('form')
+      f.method = 'POST'
+      f.action = '/localization'
+      for (const [k, v] of [['form_type', 'localization'], ['utf8', '✓'], ['_method', 'put'], ['country_code', country], ['return_to', returnTo]]) {
+        const i = document.createElement('input')
+        i.type = 'hidden'; i.name = k; i.value = v
+        f.appendChild(i)
+      }
+      document.body.appendChild(f)
+      f.submit()
+    }, home.country, back).catch(() => {}),
+  ])
+  await page.waitForNetworkIdle({ idleTime: 800, timeout: 7000 }).catch(() => {})
+  const now = await page.evaluate(() => (window as unknown as { Shopify?: { country?: string } }).Shopify?.country || '').catch(() => '')
+  console.log(`[capture] country ${shown} → ${now || '?'} (home ${home.country})`)
+  return now === home.country
+}
+
 async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: boolean } = {}): Promise<Evidence> {
   const t0 = Date.now()
   // the store's home market, asked while the browser starts
@@ -2735,6 +2763,7 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
     })
     // a geo redirect to another country's folder anyway (an app, not Shopify): back to the home page once
     if (home) {
+      if (await switchToHome(desktop, home, rawUrl)) res = (await open(desktop, rawUrl).catch(() => res)) ?? res
       const back = homeUrl(desktop.url(), home.country)
       if (back !== desktop.url()) {
         console.log(`[capture] redirected to ${desktop.url()}, back to ${back}`)

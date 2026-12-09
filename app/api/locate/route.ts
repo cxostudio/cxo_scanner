@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import type { Page } from 'puppeteer-core'
 import { OpenRouter } from '@openrouter/sdk'
 import { launchPuppeteerBrowser } from '@/lib/puppeteer/launchPuppeteer'
-import { prepare as prepareForScan, open as openLikeScan, homeMarket, homeUrl } from '@/lib/scanV2/capture'
+import { prepare as prepareForScan, open as openLikeScan, homeMarket, homeUrl, switchToHome } from '@/lib/scanV2/capture'
 
 /**
  * POST /api/locate: pins scan findings on the page.
@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
       await page.setCookie({ name: 'localization', value: home.country, domain: `.${bare}`, path: '/' }, ...(home.currency ? [{ name: 'cart_currency', value: home.currency, domain: `.${bare}`, path: '/' }] : [])).catch(() => {})
     }
     await openLikeScan(page, url)
+    if (home && (await switchToHome(page, home, url).catch(() => false))) await openLikeScan(page, url).catch(() => undefined)
     if (home && homeUrl(page.url(), home.country) !== page.url()) await openLikeScan(page, homeUrl(page.url(), home.country)).catch(() => undefined)
     await new Promise((r) => setTimeout(r, 800))
 
