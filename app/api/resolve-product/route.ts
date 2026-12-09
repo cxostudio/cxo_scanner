@@ -19,26 +19,48 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const IGNORE = /gift-?card|carte-cadeau|cadeaubon|gutschein|sample|test-product|shipping-protection|route-package|insurance/i
 
 async function get(u: string) {
-  const r = await fetch(u, { headers: { 'user-agent': UA, accept: 'text/html,application/json' }, redirect: 'follow', cache: 'no-store', signal: AbortSignal.timeout(6000) })
+  const r = await fetch(u, { headers: { 'user-agent': UA, accept: 'text/html,application/json' }, redirect: 'follow', cache: 'no-store', signal: AbortSignal.timeout(9000) })
   if (!r.ok) throw new Error(String(r.status))
   return { text: await r.text(), finalUrl: r.url }
 }
 
-/** First real product link in a page, as an absolute URL on the store's own origin. */
-function firstProduct(html: string, origin: string) {
+/** Real product links in a page, in page order, as absolute URLs on the store's own origin. */
+function productLinks(html: string, origin: string, max = 6): string[] {
   // skip the header and footer: product links there are menus, not the catalogue
   const main = html.replace(/<header[\s\S]*?<\/header>/gi, '').replace(/<footer[\s\S]*?<\/footer>/gi, '')
+  const out: string[] = []
   for (const m of Array.from(main.matchAll(/href=["']((?:https?:\/\/[^"'/]+)?(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/(?:collections\/[^"'/?#]+\/)?products\/[^"'?#]+)/gi))) {
+    if (out.length >= max) break
     const href = m[1]
     if (IGNORE.test(href)) continue
     try {
       const u = new URL(href, origin)
       if (u.origin !== origin) continue
-      // drop the collection prefix: the canonical product page
       u.pathname = u.pathname.replace(/\/collections\/[^/]+(?=\/products\/)/, '')
-      return u.origin + u.pathname
+      const clean = u.origin + u.pathname
+      if (!out.includes(clean)) out.push(clean)
     } catch {}
   }
+  return out
+}
+
+/** A product a visitor can buy here: Shopify says it is available and it is not a hidden listing
+ *  (graza.co's homepage led to 'potato-chips', tagged hidden and sold in stores only). Unknown = yes. */
+async function buyable(u: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${u}.js`, { headers: { 'user-agent': UA, accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(4000) })
+    if (!r.ok) return true
+    const p = (await r.json()) as { available?: boolean; tags?: string[] }
+    if (p.available === false) return false
+    if ((p.tags || []).some((t) => /^(hidden|hide|not-for-sale|in-store-only|retail-only)$/i.test(t))) return false
+    return true
+  } catch {
+    return true
+  }
+}
+
+async function firstBuyable(urls: string[]): Promise<string | null> {
+  for (const u of urls) if (await buyable(u)) return u
   return null
 }
 
@@ -64,19 +86,19 @@ export async function GET(req: NextRequest) {
 
   try {
     const best = await get(`${origin}/collections/all?sort_by=best-selling`)
-    const u = firstProduct(best.text, origin)
+    const u = await firstBuyable(productLinks(best.text, origin))
     if (u) return NextResponse.json({ url: u, resolved: true, how: 'best-selling' })
   } catch {}
 
   if (pageHtml) {
-    const u = firstProduct(pageHtml, origin)
+    const u = await firstBuyable(productLinks(pageHtml, origin))
     if (u) return NextResponse.json({ url: u, resolved: true, how: 'page' })
   }
 
   try {
     const j = JSON.parse((await get(`${origin}/products.json?limit=10`)).text) as { products?: { handle: string }[] }
-    const p = (j.products || []).find((x) => !IGNORE.test(x.handle))
-    if (p) return NextResponse.json({ url: `${origin}/products/${p.handle}`, resolved: true, how: 'catalog' })
+    const u = await firstBuyable((j.products || []).filter((x) => !IGNORE.test(x.handle)).map((x) => `${origin}/products/${x.handle}`))
+    if (u) return NextResponse.json({ url: u, resolved: true, how: 'catalog' })
   } catch {}
 
   return NextResponse.json(same)
