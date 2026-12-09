@@ -255,7 +255,7 @@ export async function POST(request: NextRequest) {
           const r = el.getBoundingClientRect()
           return Math.hypot(r.left - h1Box.left, r.top - h1Box.top)
         }
-        const addRe = /add to (cart|bag|basket)|select (a )?size|buy now|in den warenkorb|ajouter au panier|in winkelwagen|añadir/i
+        const addRe = /add to (cart|bag|basket|order)|select (a )?size|buy now|order now|pre-?order|subscri(be|ption)|in den warenkorb|ajouter au panier|in winkelwagen|añadir/i
         const forms = Array.from(document.querySelectorAll('form[action*="/cart/add"], form[class*="product-form" i], form[id*="product-form" i]'))
           .filter((f) => !f.closest(OTHER) && f.getBoundingClientRect().height > 20)
         const buttons = Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], a'))
@@ -271,6 +271,16 @@ export async function POST(request: NextRequest) {
               if (r.height < 2600 && r.width < window.innerWidth * 0.75) buybox = el
               break
             }
+            el = el.parentElement
+          }
+        }
+        // no buy button found (unusual label): the widest column around the title that stays a column
+        if (!buybox && h1) {
+          let el: Element | null = h1.parentElement
+          while (el && el !== document.body) {
+            const r = el.getBoundingClientRect()
+            if (r.width >= window.innerWidth * 0.75 || r.height >= 2600) break
+            buybox = el
             el = el.parentElement
           }
         }
