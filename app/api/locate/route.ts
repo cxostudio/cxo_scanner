@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import type { Page } from 'puppeteer-core'
 import { OpenRouter } from '@openrouter/sdk'
 import { launchPuppeteerBrowser } from '@/lib/puppeteer/launchPuppeteer'
-import { prepare as prepareForScan, open as openLikeScan } from '@/lib/scanV2/capture'
+import { prepare as prepareForScan, open as openLikeScan, homeMarket, homeUrl } from '@/lib/scanV2/capture'
 
 /**
  * POST /api/locate: pins scan findings on the page.
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   // lab: region 'bottom' returns only a capture of the end of the page (footer examples), no pins
   const bottomOnly = body.region === 'bottom'
   if (!raw || (!findings.length && !bottomOnly)) return NextResponse.json({ error: 'url and findings are required' }, { status: 400 })
-  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
+  let url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
 
   let browser: Awaited<ReturnType<typeof launchPuppeteerBrowser>> | null = null
   try {
@@ -66,7 +66,15 @@ export async function POST(request: NextRequest) {
     // scripts run): some stores render a blank page to a plain headless load (deathwishcoffee.com)
     await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' })
     await prepareForScan(page)
+    // the store as its home shoppers see it, like the scan (same cookies, no foreign locale folder)
+    const home = await homeMarket(url).catch(() => null)
+    if (home) {
+      url = homeUrl(url, home.country)
+      const bare = new URL(url).hostname.replace(/^www\./, '')
+      await page.setCookie({ name: 'localization', value: home.country, domain: `.${bare}`, path: '/' }, ...(home.currency ? [{ name: 'cart_currency', value: home.currency, domain: `.${bare}`, path: '/' }] : [])).catch(() => {})
+    }
     await openLikeScan(page, url)
+    if (home && homeUrl(page.url(), home.country) !== page.url()) await openLikeScan(page, homeUrl(page.url(), home.country)).catch(() => undefined)
     await new Promise((r) => setTimeout(r, 800))
 
     // close the cookie banner so it doesn't cover the page we pin on. Consent apps often draw it 2 to 5 s

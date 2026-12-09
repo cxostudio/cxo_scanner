@@ -2661,8 +2661,41 @@ async function remoteBrowser(): Promise<LaunchedBrowser> {
   return (await puppeteer.connect({ browserWSEndpoint: session.connectUrl })) as unknown as LaunchedBrowser
 }
 
+/** The store's home country and currency (Shopify's /meta.json, bare domain or www): the scanner runs in
+ *  Frankfurt, and stores that sell abroad showed us their EU store (rothys.com/en-de, glossier.com/en-de,
+ *  EU prices, EU banners). We ask for the store as its home shoppers see it. Null when unknown. */
+export async function homeMarket(url: string): Promise<{ country: string; currency: string } | null> {
+  let host = ''
+  try { host = new URL(url).hostname } catch { return null }
+  const bare = host.replace(/^www\./, '')
+  for (const h of [host, host === bare ? `www.${bare}` : bare]) {
+    try {
+      const r = await fetch(`https://${h}/meta.json`, { headers: { 'User-Agent': DESKTOP_UA, Accept: 'application/json' }, redirect: 'follow', signal: AbortSignal.timeout(2500) })
+      if (!r.ok) continue
+      const j = (await r.json()) as { country?: string; currency?: string }
+      if (j.country && /^[A-Z]{2}$/.test(j.country)) return { country: j.country, currency: /^[A-Z]{3}$/.test(j.currency || '') ? j.currency! : '' }
+    } catch {}
+  }
+  return null
+}
+
+/** Drop a locale folder for another country (/en-de/products/x → /products/x when the store is American);
+ *  a folder for the home country (/fr-be on a Belgian store) stays. */
+export function homeUrl(url: string, country: string): string {
+  try {
+    const u = new URL(url)
+    const m = u.pathname.match(/^\/([a-z]{2})-([a-z]{2})(?=\/)/i)
+    if (m && m[2].toUpperCase() !== country) u.pathname = u.pathname.slice(m[0].length) || '/'
+    return u.toString()
+  } catch {
+    return url
+  }
+}
+
 async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: boolean } = {}): Promise<Evidence> {
   const t0 = Date.now()
+  // the store's home market, asked while the browser starts
+  const homeP = homeMarket(rawUrl).catch(() => null)
   // where the time goes, per step (kept in the facts, shown in the lab diagnostics)
   const stages: Record<string, number> = {}
   let tPrev = t0
@@ -2684,10 +2717,30 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
     await desktop.setUserAgent(DESKTOP_UA)
     await desktop.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' })
     await prepare(desktop)
+    // as a shopper in the store's home country: Shopify's own country and currency cookies, on every tab of
+    // this browser, and the page without a foreign locale folder
+    const home = await homeP
+    if (home) {
+      rawUrl = homeUrl(rawUrl, home.country)
+      const bare = new URL(rawUrl).hostname.replace(/^www\./, '')
+      const cookies = [
+        { name: 'localization', value: home.country, domain: `.${bare}`, path: '/' },
+        ...(home.currency ? [{ name: 'cart_currency', value: home.currency, domain: `.${bare}`, path: '/' }] : []),
+      ]
+      await desktop.setCookie(...cookies).catch(() => {})
+    }
     mark('launch')
-    const res = await open(desktop, rawUrl).catch((e) => {
+    let res = await open(desktop, rawUrl).catch((e) => {
       throw new PageCheckError('unreachable', `We couldn't open this page (${String(e?.message || e).slice(0, 80)}).`)
     })
+    // a geo redirect to another country's folder anyway (an app, not Shopify): back to the home page once
+    if (home) {
+      const back = homeUrl(desktop.url(), home.country)
+      if (back !== desktop.url()) {
+        console.log(`[capture] redirected to ${desktop.url()}, back to ${back}`)
+        res = (await open(desktop, back).catch(() => res)) ?? res
+      }
+    }
     mark('desktopOpen')
 
     // page check: is this really the product page?
