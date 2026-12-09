@@ -95,6 +95,12 @@ export async function POST(request: NextRequest) {
           const big = r.width * r.height > vw * vh * 0.25
           const z = parseInt(st.zIndex || '0', 10)
           const isHeader = r.top <= 1 && r.height < 160
+          // a floating add-to-cart bar is the main button on some phones (gymshark.com): put it back where it
+          // sits in the page (under the size picker), so it shows on the full-page shot and pins go on it
+          if (/add to (cart|bag|basket)|buy now|ajouter au panier|in winkelwagen|in den warenkorb/i.test(el.innerText || '') && r.height < 160) {
+            el.style.setProperty('position', 'static', 'important')
+            continue
+          }
           void z
           // floating widgets (chat, promo bubbles) in the lower half; full-width sticky add-to-cart bars stay
           const floating = st.position === 'fixed' && !isHeader && r.top > vh * 0.45 && r.width < vw * 0.9

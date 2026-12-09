@@ -53,6 +53,12 @@ export function PageView({
             {/* keep the preview under it until the pinned screenshot has downloaded */}
             {!loaded.has(shot.screenshot) && fallback && <img src={fallback} alt="" aria-hidden className="absolute inset-x-0 top-0 block w-full opacity-60" />}
             <img src={shot.screenshot} alt={`Your ${pageName} on ${device}, with the findings pinned`} onLoad={() => seen(shot.screenshot)} className={`relative block w-full ${loaded.has(shot.screenshot) ? '' : 'opacity-0'}`} />
+            {/* what an iPhone shows before scrolling: 665 of the 844 px (Safari's bars take the rest) */}
+            {device === 'mobile' && shot.height > 900 && loaded.has(shot.screenshot) && (
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 z-[1] border-t-2 border-dashed border-[var(--text-muted)]" style={{ top: `${(665 / shot.height) * 100}%` }}>
+                <span className="absolute left-2 top-1 rounded-[var(--radius-sm)] bg-[var(--surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">End of first screen on iPhone</span>
+              </div>
+            )}
             {loaded.has(shot.screenshot) ? <PinOverlay shot={shot} num={num} selected={selected} onPin={onPin} /> : <LoadingPill label="Pinning the findings on your page…" />}
           </div>
         ) : (

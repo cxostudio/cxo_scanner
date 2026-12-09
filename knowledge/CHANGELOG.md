@@ -67,3 +67,9 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 - Test mode (lab, Drafts, no homepage → best seller switch) is now @cxo.studio only (lib/conversionCheckpoints/pageType.ts isTestEmail).
 - +test addresses and UGC creators get the normal visitor flow with no daily or per-store limit (lib/usage/creators.ts isLimitFree). Creators are listed as SHA-256 hashes (public repo). Website /start sends +test emails through the background scan like everyone (cxo-studio Onboarding.astro).
 - Undo: restore the +test regex in isTestEmail and in Onboarding.astro.
+
+## 9 Dec: Gymshark feedback (Louis review of the free scan)
+- Phone preview on results: dashed line where an iPhone's first screen ends (665 px of the 844 px capture). Judge told the same: first screen on a phone = top 665 px. Gymshark's price at 710 px was correctly "below the fold" but looked visible in the preview.
+- Floating add-to-cart bars (Gymshark mobile) are no longer hidden on the pin screenshot, so button findings pin on the button, not the size picker.
+- Sticky add-to-cart: when the button follows the buy box then scrolls away, the evidence now says so (still a fail).
+- Judge: when an answer only exists inside a closed tab or drawer, the evidence quotes it ("Free 30-day returns is written, but only inside the Delivery & Returns panel"). Gymshark's 30-day policy was read; the verdict stood, the wording was poor.

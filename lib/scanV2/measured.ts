@@ -434,6 +434,8 @@ export const MEASURED: Record<string, Measure> = {
     const st = (ev.mobileFacts as F).stickyAtc
     if (!st) return null
     if (st.sticky) return { answer: 'pass', evidence: `On a phone, an add-to-cart button ("${st.label}") stays on screen after scrolling past the main one.` }
+    // gymshark.com: the button floats while the product details are on screen, then scrolls away with them
+    if (st.followsThenLeaves) return { answer: 'fail', evidence: 'On a phone, the add-to-cart button follows you through the product details, then disappears once you scroll further down (reviews, recommendations) until you scroll back up.' }
     return { answer: 'fail', evidence: 'On a phone, once you scroll past the main button there is no add-to-cart button on screen until you scroll back up.' }
   },
 
