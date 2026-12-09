@@ -2,7 +2,7 @@
 
 Airtable id: `rectC0AcGhPAp76k5`  
 Scanner status: Live  
-Free scan: yes
+Free scan: no
 
 ## Accuracy (lab)
 
@@ -22,11 +22,11 @@ A gift option on the product page or clearly announced for the cart.
 
 **Fail when**
 
-A giftable product with no gift option anywhere. Suggesting a gift set, a gift card or a 'complete the gift' product is not a gift option: the shopper must be able to add wrapping, a message or a gift receipt to their order.
+A product people give (see 'Not relevant when') with no gift option anywhere. Suggesting a gift set, a gift card or a 'complete the gift' product is not a gift option: the shopper must be able to add wrapping, a message or a gift receipt to their order. The season alone (December) never makes a product giftable.
 
 **Not relevant when**
 
-Products rarely bought as gifts (refills, spare parts, groceries).
+Products people buy for themselves: activewear, gym and sports clothing, everyday basics (T-shirts, socks, underwear), performance gear, refills, spare parts, groceries and consumables. It only applies to products people give: jewellery, watches, fragrance, candles, gift sets, accessories, toys, or when the store itself promotes gifting (gift guide, 'the perfect gift').
 
 **Seen in**
 
