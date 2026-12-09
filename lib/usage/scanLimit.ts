@@ -1,5 +1,5 @@
+import { isLimitFree } from '@/lib/usage/creators'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { isTestEmail } from '@/lib/conversionCheckpoints/pageType'
 import { noStoreFetch } from '@/lib/supabaseFetch'
 
 /**
@@ -64,7 +64,7 @@ export async function checkScanLimit(email: string): Promise<ScanLimitResult> {
     return { allowed: true, used: 0, limit: SCAN_DAILY_LIMIT, enforced: false }
   }
   // test mode (CXO studio and +test emails): no daily limit
-  if (isTestEmail(cleanEmail)) {
+  if (isLimitFree(cleanEmail)) {
     return { allowed: true, used: 0, limit: SCAN_DAILY_LIMIT, enforced: false }
   }
 

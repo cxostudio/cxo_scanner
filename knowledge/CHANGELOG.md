@@ -61,3 +61,9 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 - Cookie banners on result screenshots: banner closed 3 times (load, +1.8 s, right before the shot), also inside shadow roots, plus known consent apps hidden (Transcend, Osano, TrustArc, Termly, Sourcepoint, iubenda, Axeptio, tarteaucitron) and any fixed box talking about cookies/privacy. Undo: app/api/locate/route.ts closeConsent.
 - Delivery, shipping and returns findings pin on the buy box line itself ("Get it by", "Free shipping", "30-day returns") instead of the add-to-cart button: anchors a4/a5/a6. Undo: remove the `lines` block in locate.
 - Full-page screenshot height raised: desktop 2600 → 5200 px, mobile 3600 → 7000 px (Dr Squatch stopped before reviews and FAQ).
+
+## 9 Dec: UGC creator emails, test mode for cxo.studio only
+- Andrew (UGC) used andrew+test@gmail.com: +test put him in test mode (homepage scanned as is, 78 checks with Drafts, lab view), 17 couldn't run, results email blocked. Not what visitors see.
+- Test mode (lab, Drafts, no homepage → best seller switch) is now @cxo.studio only (lib/conversionCheckpoints/pageType.ts isTestEmail).
+- +test addresses and UGC creators get the normal visitor flow with no daily or per-store limit (lib/usage/creators.ts isLimitFree). Creators are listed as SHA-256 hashes (public repo). Website /start sends +test emails through the background scan like everyone (cxo-studio Onboarding.astro).
+- Undo: restore the +test regex in isTestEmail and in Onboarding.astro.
