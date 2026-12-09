@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'invalid url' }, { status: 400 })
   }
   const host = url.hostname.replace(/^www\./, '')
-  const out = { ok: true, host, url: url.toString(), shopify: null as boolean | null, title: '', image: '', favicon: '' }
+  const out = { ok: true, host, url: url.toString(), shopify: null as boolean | null, title: '', image: '', favicon: '', currency: '' }
   try {
     const res = await fetch(url.toString(), { headers: { 'User-Agent': UA, Accept: 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(7000) })
     const headerSays = !!(res.headers.get('x-shopid') || res.headers.get('x-shopify-stage') || res.headers.get('x-sorting-hat-shopid') || /shopify/i.test(res.headers.get('powered-by') || ''))
@@ -44,6 +44,15 @@ export async function GET(req: NextRequest) {
     if (icon) out.favicon = new URL(icon.startsWith('//') ? `https:${icon}` : icon, res.url || url.toString()).toString()
   } catch {
     // unreachable or too slow: unknown, the scan will find out
+  }
+  // the store's home currency, for the revenue and order value questions on /start: Shopify's /meta.json
+  // gives the shop's own currency (the page itself shows Frankfurt, where we run, EU prices)
+  if (out.shopify) {
+    try {
+      const m = await fetch(new URL('/meta.json', url).toString(), { headers: { 'User-Agent': UA, Accept: 'application/json' }, redirect: 'follow', signal: AbortSignal.timeout(3000) })
+      const j = (await m.json()) as { currency?: string }
+      if (typeof j.currency === 'string' && /^[A-Z]{3}$/.test(j.currency)) out.currency = j.currency
+    } catch {}
   }
   return NextResponse.json(out, { headers: { 'Cache-Control': 'public, s-maxage=600' } })
 }
