@@ -1337,6 +1337,40 @@ async function measureVariants(page: Page) {
  * Mobile: scroll well past the main add-to-cart button; is an add-to-cart button still on screen,
  * in a fixed or sticky bar (or the main button itself sticks)?
  */
+/** The product price as shown: its size and weight next to the body text and the title, and how far down
+ *  the page it starts (a phone shows the top 665 px before scrolling). For the price checkpoint. */
+async function measurePriceDisplay(page: Page) {
+  return page.evaluate(() => {
+    window.scrollTo(0, 0)
+    const h1 = document.querySelector('h1')
+    if (!h1) return null
+    const hb = h1.getBoundingClientRect()
+    const money = /^(?:from\s+)?(?:[$€£¥]|CA\$|A\$|CHF|kr|zł)?\s?\d[\d.,\s]*(?:\s?(?:€|kr|zł|CHF|USD|EUR|GBP))?$/i
+    let best: { el: HTMLElement; d: number } | null = null
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+      if (el.children.length > 2) continue
+      const t = (el.innerText || '').trim()
+      if (!t || t.length > 24 || !money.test(t) || !/[$€£¥]|kr|zł|CHF/.test(t)) continue
+      const r = el.getBoundingClientRect()
+      if (!r.width || !r.height || getComputedStyle(el).textDecorationLine.includes('line-through')) continue
+      const d = Math.hypot(r.left - hb.left, r.top - hb.top)
+      if (d < 600 && (!best || d < best.d)) best = { el, d }
+    }
+    if (!best) return null
+    const ps = getComputedStyle(best.el)
+    const para = Array.from(document.querySelectorAll('p')).find((p) => (p.innerText || '').trim().length > 40)
+    const px = (v: string) => Math.round(parseFloat(v))
+    return {
+      text: (best.el.innerText || '').trim(),
+      fontPx: px(ps.fontSize),
+      weight: Number(ps.fontWeight) || 400,
+      bodyPx: px(getComputedStyle(para || document.body).fontSize),
+      titlePx: px(getComputedStyle(h1).fontSize),
+      topPx: Math.round(best.el.getBoundingClientRect().top + window.scrollY),
+    }
+  })
+}
+
 async function measureStickyAtc(page: Page) {
   return page.evaluate(async () => {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -2234,12 +2268,14 @@ async function mobileMenu(page: Page, width: number, height: number): Promise<Ti
   const point = await page
     .evaluate(() => {
       const MENU = /\b(menu|menü|navigation|nav|hamburger|burger|open menu|ouvrir le menu|menu openen|menú)\b/i
-      const scored = Array.from(document.querySelectorAll('button, a, [role="button"], summary, label'))
+      // custom elements count too (rothys.com: <sl-button class="js-menu-toggle">), named by class
+      const scored = Array.from(document.querySelectorAll('button, a, [role="button"], summary, label, [class*="menu-toggle" i], [class*="nav-toggle" i], [class*="burger" i], [class*="menu-icon" i]'))
         .map((el) => {
           const r = el.getBoundingClientRect()
           if (r.top > 200 || r.bottom <= 0 || r.width === 0 || r.height === 0 || r.width > 120 || r.left >= window.innerWidth) return null
           const aria = `${el.getAttribute('aria-label') || ''} ${el.getAttribute('title') || ''} ${el.getAttribute('aria-controls') || ''}`
-          const meta = `${el.id} ${el.getAttribute('class') || ''} ${el.getAttribute('for') || ''} ${el.getAttribute('data-action') || ''}`
+          // the tag too: <dna-cart-toggle class="header__menu-icon"> is the cart, not the menu
+          const meta = `${el.tagName.toLowerCase()} ${el.id} ${el.getAttribute('class') || ''} ${el.getAttribute('for') || ''} ${el.getAttribute('data-action') || ''}`
           const text = ((el as HTMLElement).innerText || '').trim()
           if (/cart|bag|basket|search|account|login|close/i.test(`${aria} ${meta}`)) return null
           let score = 0
@@ -2749,6 +2785,7 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         mobileTiles = await tiles(mobile, 'mobile', MOBILE.width, MOBILE.height, mobileMax)
         if (bannerShot) mobileTiles.push({ label: 'mobile first screen as it opens, with the cookie banner (only for the cookie banner check)', dataUrl: `data:image/jpeg;base64,${bannerShot}` })
         if (detectPageTypeFromUrl(finalUrl) === 'product') mobileFacts.stickyAtc = await measureStickyAtc(mobile).catch(() => null)
+        if (detectPageTypeFromUrl(finalUrl) === 'product') mobileFacts.priceDisplay = await measurePriceDisplay(mobile).catch(() => null)
         mobileFacts.headerSearch = await measureHeaderSearch(mobile).catch(() => null)
         // the hero can be a slider on phones only (some themes show one slide on desktop)
         if (homePath) mobileFacts.heroMotion = await heroMotion(mobile).catch(() => undefined)

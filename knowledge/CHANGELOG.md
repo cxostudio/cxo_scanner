@@ -73,3 +73,9 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 - Floating add-to-cart bars (Gymshark mobile) are no longer hidden on the pin screenshot, so button findings pin on the button, not the size picker.
 - Sticky add-to-cart: when the button follows the buy box then scrolls away, the evidence now says so (still a fail).
 - Judge: when an answer only exists inside a closed tab or drawer, the evidence quotes it ("Free 30-day returns is written, but only inside the Delivery & Returns panel"). Gymshark's 30-day policy was read; the verdict stood, the wording was poor.
+
+## 9 Dec: same page, same answer + accuracy fixes
+- Verdict memory (lib/scanV2/memory.ts): the AI's verdicts for a page are reused for 24 h when the page text (numbers ignored), the checkpoint definition, the deployed code and the model are all unchanged. Anything else is judged fresh. Measured checks always rerun. Lab re-judge never uses it. Off switch: SCAN_MEMORY=off. Stored in Supabase Storage bucket verdict-memory.
+- Footer tap targets: the evidence now describes the cramped links (Gymshark said "59px apart, under the 36px a thumb needs").
+- Price: measured on mobile (mobileFacts.priceDisplay: font size and weight vs body and title, distance from the top). Gymshark: $22 at 14px bold, body 14px, title 24px, 710px down.
+- Mobile menu: custom-element menu buttons are found (rothys.com <sl-button class="js-menu-toggle">); the cart toggle is told apart by its tag.
