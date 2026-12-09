@@ -46,7 +46,10 @@ function pageKey(ev: Evidence) {
 /** What the page says, numbers and spacing left out: counters and timers change on every load. */
 function pageFingerprint(ev: Evidence) {
   const norm = (s: string) => (s || '').replace(/[0-9]+([.,][0-9]+)*/g, '#').replace(/\s+/g, ' ').trim().toLowerCase()
-  return sha(`${norm(ev.text)}\n---\n${norm(ev.hiddenText)}`)
+  // what the judge got to see, too: the paid report's capture (cart, checkout, PageSpeed) never reuses the
+  // free scan's answers, which were given without those pictures
+  const shape = [ev.cartView || ev.cartPage?.length, ev.mobileCartView || ev.mobileCartPage?.length, ev.checkout?.length, ev.mobileCheckout?.length, (ev.facts as Record<string, unknown>)?.pageSpeed, ev.mobileMenu].map((x) => (x ? 1 : 0)).join('')
+  return sha(`${shape}\n${norm(ev.text)}\n---\n${norm(ev.hiddenText)}`)
 }
 
 const build = () => `${process.env.VERCEL_GIT_COMMIT_SHA || 'local'}|${V2_MODEL()}`
