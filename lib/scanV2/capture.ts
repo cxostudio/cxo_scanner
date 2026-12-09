@@ -609,6 +609,21 @@ export async function cleanPage(page: Page, opts: { unroll?: boolean } = {}) {
       }
     })
     .catch(() => {})
+  // consent bars with no recognised app or button (drsquatch.com: 'Our website uses tracking technologies'):
+  // a fixed box about cookies or privacy, never the page itself
+  await page
+    .evaluate(() => {
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+        if (getComputedStyle(el).position !== 'fixed') continue
+        const r = el.getBoundingClientRect()
+        if (r.width * r.height < 2000 || r.width * r.height > vw * vh * 0.9) continue
+        const t = (el.innerText || el.shadowRoot?.textContent || '').slice(0, 600)
+        if (/cookie|consent|tracking technolog|confidentialit|traceur|your privacy/i.test(t)) el.setAttribute('data-cxo-consent', '1')
+      }
+    })
+    .catch(() => {})
   await page.keyboard.press('Escape').catch(() => {})
   // two tags: pop-ups (lifted before opening a cart drawer or a mobile menu, which are modal panels
   // too) and cookie banners (always hidden)
@@ -617,7 +632,7 @@ export async function cleanPage(page: Page, opts: { unroll?: boolean } = {}) {
     .then((h) => h.evaluate((el) => el.setAttribute('id', 'cxo-clean')))
     .catch(() => {})
   await page
-    .addStyleTag({ content: '#onetrust-consent-sdk,#didomi-host,#usercentrics-root,#CybotCookiebotDialog,[id*="cookie-banner" i],[class*="cookie-banner" i],[class*="shopify-pc__banner" i]{display:none!important}' })
+    .addStyleTag({ content: '#onetrust-consent-sdk,#didomi-host,#usercentrics-root,#CybotCookiebotDialog,[id*="cookie-banner" i],[class*="cookie-banner" i],[class*="shopify-pc__banner" i],[data-cxo-consent]{display:none!important}' })
     .catch(() => {})
   await page
     .evaluate((doUnroll: boolean) => {

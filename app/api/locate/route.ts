@@ -259,7 +259,7 @@ export async function POST(request: NextRequest) {
         const forms = Array.from(document.querySelectorAll('form[action*="/cart/add"], form[class*="product-form" i], form[id*="product-form" i]'))
           .filter((f) => !f.closest(OTHER) && f.getBoundingClientRect().height > 20)
         const buttons = Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], a'))
-          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && !b.closest('header, nav, footer, [class*="header" i], [class*="menu" i]') && b.getBoundingClientRect().width > 60)
+          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && !b.closest('header, nav, footer, [role="navigation"]') && b.getBoundingClientRect().width > 60)
         const anchor = (forms.length ? forms : buttons).sort((a, b) => near(a) - near(b))[0] || null
         // the buy box: the smallest block around the anchor that also holds the title, when that block stays a column
         let buybox: Element | null = anchor
@@ -372,10 +372,13 @@ export async function POST(request: NextRequest) {
         }
         // the buy box's own lines about delivery, shipping and returns: findings about those topics land on
         // the line itself (even when it is empty or wrong, like 'Get it by: --'), not on the main button
+        // delivery-date apps often draw inside a shadow root (AfterShip on drsquatch.com): read the host's shadow text
+        const lineText = (el: HTMLElement) => (el.shadowRoot ? (el.shadowRoot.textContent || '').replace(/\s+/g, ' ').trim() : textOf(el))
         const topicLine = (re: RegExp) =>
-          Array.from(scope.querySelectorAll<HTMLElement>('p, div, span, li, small, a, button'))
-            .filter((el) => visible(el) && el.children.length <= 4 && !el.closest(OTHER) && re.test(textOf(el)) && textOf(el).length <= 140)
-            .sort((a, b) => textOf(a).length - textOf(b).length)[0] || null
+          Array.from(scope.querySelectorAll<HTMLElement>('p, div, span, li, small, a, button, [class*="delivery" i], [class*="shipping" i], aftership-aedd, *:not(:defined)'))
+            .concat(Array.from(scope.querySelectorAll<HTMLElement>('*')).filter((el) => !!el.shadowRoot))
+            .filter((el) => visible(el) && el.getBoundingClientRect().height > 0 && el.children.length <= 4 && !el.closest(OTHER) && re.test(lineText(el)) && lineText(el).length <= 140)
+            .sort((a, b) => lineText(a).length - lineText(b).length)[0] || null
         const lines: [string, string, RegExp][] = [
           ['a4', 'MAIN delivery line', /get it by|arriv|delivered|delivery|order (in|within|before|by)|ships (today|in|by|within)|bezorg|levering|livraison|lieferung|entrega/i],
           ['a5', 'MAIN shipping line', /shipping|verzending|versand|envío|livraison (offerte|gratuite)/i],
@@ -383,7 +386,7 @@ export async function POST(request: NextRequest) {
         ]
         for (const [id, kind, re] of buybox ? lines : []) {
           const el = topicLine(re)
-          if (el) out.unshift({ id, kind, zone: 'buybox', text: textOf(el).slice(0, 60), box: boxOf(el.getBoundingClientRect()) })
+          if (el) out.unshift({ id, kind, zone: 'buybox', text: lineText(el).slice(0, 60), box: boxOf(el.getBoundingClientRect()) })
         }
         const rank = { buybox: 0, page: 1, 'other-product': 2 } as const
         const kept = out.map((c, i) => ({ c, i })).sort((a, b) => rank[a.c.zone] - rank[b.c.zone] || a.i - b.i).slice(0, maxN).map((x) => x.c)
