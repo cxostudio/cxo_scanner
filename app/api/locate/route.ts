@@ -346,7 +346,8 @@ export async function POST(request: NextRequest) {
         const imgs = Array.from(document.querySelectorAll('img, video'))
           .filter((el) => visible(el) && !el.closest(OTHER) && !(buybox && buybox.contains(el)))
           .map((el) => ({ el, r: el.getBoundingClientRect() }))
-          .filter(({ r }) => r.width >= 180 && r.height >= 180 && r.top + window.scrollY < 1600)
+          // level with the title: a full-width story image further down is not the gallery (drsquatch.com)
+          .filter(({ r }) => r.width >= 180 && r.height >= 180 && r.top + window.scrollY < (h1Box ? h1Box.top + window.scrollY + 600 : 1600))
           .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)
         if (imgs[0]) {
           let g: Element = imgs[0].el
@@ -373,7 +374,7 @@ export async function POST(request: NextRequest) {
         // the buy box's own lines about delivery, shipping and returns: findings about those topics land on
         // the line itself (even when it is empty or wrong, like 'Get it by: --'), not on the main button
         // delivery-date apps often draw inside a shadow root (AfterShip on drsquatch.com): read the host's shadow text
-        const lineText = (el: HTMLElement) => (el.shadowRoot ? (el.shadowRoot.textContent || '').replace(/\s+/g, ' ').trim() : textOf(el))
+        const lineText = (el: HTMLElement) => (el.shadowRoot ? Array.from(el.shadowRoot.children).filter((c) => !/^(STYLE|SCRIPT|LINK)$/.test(c.tagName)).map((c) => (c as HTMLElement).innerText || '').join(' ').replace(/\s+/g, ' ').trim() : textOf(el))
         const topicLine = (re: RegExp) =>
           Array.from(scope.querySelectorAll<HTMLElement>('p, div, span, li, small, a, button, [class*="delivery" i], [class*="shipping" i], aftership-aedd, *:not(:defined)'))
             .concat(Array.from(scope.querySelectorAll<HTMLElement>('*')).filter((el) => !!el.shadowRoot))
