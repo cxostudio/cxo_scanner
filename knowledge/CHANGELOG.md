@@ -56,3 +56,8 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 ### AI model
 - `google/gemini-2.5-flash` was retired on OpenRouter (every AI check came back "couldn't check").
   Main model `google/gemini-3.7-flash`, backup `google/gemini-2.5-pro` when a model is gone.
+
+## 9 Dec: results page screenshots and pins (Dr Squatch feedback)
+- Cookie banners on result screenshots: banner closed 3 times (load, +1.8 s, right before the shot), also inside shadow roots, plus known consent apps hidden (Transcend, Osano, TrustArc, Termly, Sourcepoint, iubenda, Axeptio, tarteaucitron) and any fixed box talking about cookies/privacy. Undo: app/api/locate/route.ts closeConsent.
+- Delivery, shipping and returns findings pin on the buy box line itself ("Get it by", "Free shipping", "30-day returns") instead of the add-to-cart button: anchors a4/a5/a6. Undo: remove the `lines` block in locate.
+- Full-page screenshot height raised: desktop 2600 → 5200 px, mobile 3600 → 7000 px (Dr Squatch stopped before reviews and FAQ).
