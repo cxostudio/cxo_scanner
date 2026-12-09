@@ -2661,8 +2661,41 @@ async function remoteBrowser(): Promise<LaunchedBrowser> {
   return (await puppeteer.connect({ browserWSEndpoint: session.connectUrl })) as unknown as LaunchedBrowser
 }
 
+export { homeMarket, homeUrl } from './market'
+import { homeMarket, homeUrl } from './market'
+
+/** When the page still shows another country (Shopify.country, set by Shopify Markets from our IP),
+ *  switch it the way a shopper does: Shopify's own country selector form (POST /localization), then back
+ *  to the page. Returns true only when it switched (the page then needs opening again). */
+export async function switchToHome(page: Page, home: { country: string; currency: string }, url: string): Promise<boolean> {
+  const shown = await page.evaluate(() => (window as unknown as { Shopify?: { country?: string } }).Shopify?.country || '').catch(() => '')
+  if (!shown || shown === home.country) return false
+  const back = (() => { try { const u = new URL(url); return u.pathname + u.search } catch { return '/' } })()
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null),
+    page.evaluate((country: string, returnTo: string) => {
+      const f = document.createElement('form')
+      f.method = 'POST'
+      f.action = '/localization'
+      for (const [k, v] of [['form_type', 'localization'], ['utf8', '✓'], ['_method', 'put'], ['country_code', country], ['return_to', returnTo]]) {
+        const i = document.createElement('input')
+        i.type = 'hidden'; i.name = k; i.value = v
+        f.appendChild(i)
+      }
+      document.body.appendChild(f)
+      f.submit()
+    }, home.country, back).catch(() => {}),
+  ])
+  await page.waitForNetworkIdle({ idleTime: 800, timeout: 7000 }).catch(() => {})
+  const now = await page.evaluate(() => (window as unknown as { Shopify?: { country?: string } }).Shopify?.country || '').catch(() => '')
+  console.log(`[capture] country ${shown} → ${now || '?'} (home ${home.country})`)
+  return now === home.country
+}
+
 async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: boolean } = {}): Promise<Evidence> {
   const t0 = Date.now()
+  // the store's home market, asked while the browser starts
+  const homeP = homeMarket(rawUrl).catch(() => null)
   // where the time goes, per step (kept in the facts, shown in the lab diagnostics)
   const stages: Record<string, number> = {}
   let tPrev = t0
@@ -2684,10 +2717,31 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
     await desktop.setUserAgent(DESKTOP_UA)
     await desktop.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' })
     await prepare(desktop)
+    // as a shopper in the store's home country: Shopify's own country and currency cookies, on every tab of
+    // this browser, and the page without a foreign locale folder
+    const home = await homeP
+    if (home) {
+      rawUrl = homeUrl(rawUrl, home.country)
+      const bare = new URL(rawUrl).hostname.replace(/^www\./, '')
+      const cookies = [
+        { name: 'localization', value: home.country, domain: `.${bare}`, path: '/' },
+        ...(home.currency ? [{ name: 'cart_currency', value: home.currency, domain: `.${bare}`, path: '/' }] : []),
+      ]
+      await desktop.setCookie(...cookies).catch(() => {})
+    }
     mark('launch')
-    const res = await open(desktop, rawUrl).catch((e) => {
+    let res = await open(desktop, rawUrl).catch((e) => {
       throw new PageCheckError('unreachable', `We couldn't open this page (${String(e?.message || e).slice(0, 80)}).`)
     })
+    // a geo redirect to another country's folder anyway (an app, not Shopify): back to the home page once
+    if (home) {
+      if (await switchToHome(desktop, home, rawUrl)) res = (await open(desktop, rawUrl).catch(() => res)) ?? res
+      const back = homeUrl(desktop.url(), home.country)
+      if (back !== desktop.url()) {
+        console.log(`[capture] redirected to ${desktop.url()}, back to ${back}`)
+        res = (await open(desktop, back).catch(() => res)) ?? res
+      }
+    }
     mark('desktopOpen')
 
     // page check: is this really the product page?

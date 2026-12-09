@@ -79,3 +79,6 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 - Footer tap targets: the evidence now describes the cramped links (Gymshark said "59px apart, under the 36px a thumb needs").
 - Price: measured on mobile (mobileFacts.priceDisplay: font size and weight vs body and title, distance from the top). Gymshark: $22 at 14px bold, body 14px, title 24px, 710px down.
 - Mobile menu: custom-element menu buttons are found (rothys.com <sl-button class="js-menu-toggle">); the cart toggle is told apart by its tag.
+
+## 9 Dec: stores seen as their home shoppers see them
+- The scanner runs in Frankfurt; stores selling abroad showed us their EU store (rothys.com/en-de, glossier.com/en-de: EU prices, banners, shipping lines). Capture and the pin screenshots now read the store's home country from Shopify's /meta.json, set Shopify's country and currency cookies (localization, cart_currency), drop a foreign locale folder (/en-de), and go back once if an app redirects anyway. Stores we can't read, or that block by IP, are scanned as before. Undo: homeMarket in lib/scanV2/capture.ts and the block in app/api/locate/route.ts.

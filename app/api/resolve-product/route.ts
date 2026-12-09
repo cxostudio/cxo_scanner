@@ -1,3 +1,4 @@
+import { homeMarket, homeUrl } from '@/lib/scanV2/market'
 import { NextRequest, NextResponse } from 'next/server'
 
 /**
@@ -64,6 +65,13 @@ async function firstBuyable(urls: string[]): Promise<string | null> {
   return null
 }
 
+/** The product as the store's home shoppers see it: no /en-de folder on an American store (like the scan). */
+async function atHome(res: { url: string; resolved: boolean; how?: string }) {
+  if (!/^https?:\/\/[^/]+\/[a-z]{2}-[a-z]{2}\//i.test(res.url)) return NextResponse.json(res)
+  const home = await homeMarket(res.url).catch(() => null)
+  return NextResponse.json(home ? { ...res, url: homeUrl(res.url, home.country) } : res)
+}
+
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get('url') || ''
   let start: URL
@@ -87,18 +95,18 @@ export async function GET(req: NextRequest) {
   try {
     const best = await get(`${origin}/collections/all?sort_by=best-selling`)
     const u = await firstBuyable(productLinks(best.text, origin))
-    if (u) return NextResponse.json({ url: u, resolved: true, how: 'best-selling' })
+    if (u) return atHome({ url: u, resolved: true, how: 'best-selling' })
   } catch {}
 
   if (pageHtml) {
     const u = await firstBuyable(productLinks(pageHtml, origin))
-    if (u) return NextResponse.json({ url: u, resolved: true, how: 'page' })
+    if (u) return atHome({ url: u, resolved: true, how: 'page' })
   }
 
   try {
     const j = JSON.parse((await get(`${origin}/products.json?limit=10`)).text) as { products?: { handle: string }[] }
     const u = await firstBuyable((j.products || []).filter((x) => !IGNORE.test(x.handle)).map((x) => `${origin}/products/${x.handle}`))
-    if (u) return NextResponse.json({ url: u, resolved: true, how: 'catalog' })
+    if (u) return atHome({ url: u, resolved: true, how: 'catalog' })
   } catch {}
 
   return NextResponse.json(same)
