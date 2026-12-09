@@ -47,8 +47,9 @@ function pageKey(ev: Evidence) {
 function pageFingerprint(ev: Evidence) {
   const norm = (s: string) => (s || '').replace(/[0-9]+([.,][0-9]+)*/g, '#').replace(/\s+/g, ' ').trim().toLowerCase()
   // what the judge got to see, too: the paid report's capture (cart, checkout, PageSpeed) never reuses the
-  // free scan's answers, which were given without those pictures
-  const shape = [ev.cartView || ev.cartPage?.length, ev.mobileCartView || ev.mobileCartPage?.length, ev.checkout?.length, ev.mobileCheckout?.length, (ev.facts as Record<string, unknown>)?.pageSpeed, ev.mobileMenu].map((x) => (x ? 1 : 0)).join('')
+  // free scan's answers, which were given without those pictures. Only these: the mobile menu picture comes
+  // and goes between two scans of the same page, and broke the match (drsquatch.com, 9 Dec)
+  const shape = [ev.cartView || ev.cartPage?.length, ev.mobileCartView || ev.mobileCartPage?.length, ev.checkout?.length, ev.mobileCheckout?.length, (ev.facts as Record<string, unknown>)?.pageSpeed].map((x) => (x ? 1 : 0)).join('')
   return sha(`${shape}\n${norm(ev.text)}\n---\n${norm(ev.hiddenText)}`)
 }
 
