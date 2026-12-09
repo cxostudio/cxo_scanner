@@ -1242,7 +1242,7 @@ export async function POST(request: NextRequest) {
           const captureMs = Date.now() - t0
           if (jobId) await moveStatus(jobId, 'capturing', 'judging').catch(() => false)
           const t1 = Date.now()
-          const j = await judgeEvidence(ev, v2Rules, apiKey)
+          const j = await judgeEvidence(ev, v2Rules, apiKey, { memory: true })
           const judgeMs = Date.now() - t1
           console.log(`[scan] background ${scanId} ${validUrl} capture ${captureMs}ms judge ${judgeMs}ms`)
           v2 = { results: j.results, screenshot: ev.desktopTiles[0]?.dataUrl ?? null, niche: j.niche, evidence: ev, timings: { captureMs, judgeMs, stageMs: ev.facts.stageMs } as never, model: V2_MODEL(), diag: { measured: j.measured, usage: j.usage, checkpoints: v2Rules.length } as never }
@@ -1250,7 +1250,7 @@ export async function POST(request: NextRequest) {
           const ev = await loadEvidence(scanId!)
           if (!ev) return NextResponse.json({ error: 'capture not found', code: 'no_capture' }, { status: 409 })
           const t1 = Date.now()
-          const j = await judgeEvidence(ev, v2Rules, apiKey)
+          const j = await judgeEvidence(ev, v2Rules, apiKey, { memory: true })
           v2 = { results: j.results, screenshot: ev.desktopTiles[0]?.dataUrl ?? null, niche: j.niche, evidence: ev, timings: { captureMs: 0, judgeMs: Date.now() - t1 }, model: V2_MODEL(), diag: { measured: j.measured, usage: j.usage, checkpoints: v2Rules.length } as never }
         } else {
           v2 = await runScanV2(validUrl, v2Rules, apiKey, { extended: paidScan })

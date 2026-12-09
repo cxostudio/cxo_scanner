@@ -6,6 +6,7 @@ import { applyGuards } from './guards'
 const EMPTY_CART = 'rec53BnzEh3jbjz4O'
 import { captureEvidence, PageCheckError, type Evidence, type Tile } from './capture'
 import { judge, V2_MODEL, REFEREE_MODEL, type Niche, type Rule, type Verdict } from './judge'
+import { recall, remember } from './memory'
 import { MEASURED } from './measured'
 
 export { PageCheckError }
@@ -139,7 +140,7 @@ async function galleryTiles(ev: Evidence): Promise<Tile[]> {
 /** Minified files and browser caching: Shopify handles its own, apps often do not. */
 const APP_CAUSED = new Set(['rec18dg644AXcffV0', 'receyw3XXgQfA6ylx', 'recJIKYF3A1cqKzEn'])
 
-export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string, opts: { guards?: boolean; gallery?: boolean; referee?: boolean } = {}) {
+export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string, opts: { guards?: boolean; gallery?: boolean; referee?: boolean; memory?: boolean } = {}) {
   if (opts.gallery) (ev as { useGallery?: boolean }).useGallery = true
   ev.sellsOnline = sellsOnline(ev)
   await backfillDiscounts(ev)
@@ -178,7 +179,17 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
   const aiRules = rules.filter((r) => !settled.has(r.id))
   // paid report: the second judge runs at the same time, on the same evidence, without the double check
   const refereeRun = opts.referee && aiRules.length ? judge(ev, aiRules, apiKey, { model: REFEREE_MODEL(), verify: false }).catch((e) => { console.warn('[scanV2] referee failed', e); return null }) : Promise.resolve(null)
-  const { niche, verdicts, usage } = await judge(ev, aiRules, apiKey)
+  // the same page scanned again unchanged gets the same answers (lib/scanV2/memory.ts)
+  // (scans only: the lab's re-judge must judge fresh to measure stability)
+  const recalled = opts.memory ? await recall(ev, aiRules) : { verdicts: new Map<string, Verdict>(), niche: undefined }
+  const freshRules = aiRules.filter((r) => !recalled.verdicts.has(r.id))
+  const fresh = freshRules.length ? await judge(ev, freshRules, apiKey) : { niche: recalled.niche as Niche, verdicts: [] as Verdict[], usage: { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 } }
+  const niche = (recalled.verdicts.size && recalled.niche) || fresh.niche
+  const verdicts = [...fresh.verdicts, ...Array.from(recalled.verdicts.values())]
+  const usage = fresh.usage
+  if (recalled.verdicts.size) console.log(`[scanV2] memory: ${recalled.verdicts.size} of ${aiRules.length} verdicts reused`)
+  // only the fresh ones are written back, with the recalled ones, so a page judged once keeps its answers
+  if (opts.memory && fresh.verdicts.length) await remember(ev, aiRules, verdicts, niche)
   // never let the second judge break or stall a report page: at most 60 s more than the main judge
   const referee = await Promise.race([refereeRun, new Promise<null>((res) => setTimeout(() => res(null), 60_000))])
   if (opts.referee && !referee) console.warn('[scanV2] referee skipped (slow or failed)')
@@ -250,7 +261,7 @@ export async function runScanV2(url: string, rules: Rule[], apiKey: string, opts
   // the extra capture steps run when a checkpoint needs them: always in test mode
   const ev = await captureEvidence(url, { extended: opts.extended || rules.some((r) => r.status === 'Draft') })
   const t1 = Date.now()
-  const { results, niche, measured, usage } = await judgeEvidence(ev, rules, apiKey, { referee: opts.referee })
+  const { results, niche, measured, usage } = await judgeEvidence(ev, rules, apiKey, { referee: opts.referee, memory: true })
   const screenshot = ev.desktopTiles[0]?.dataUrl ?? null
   console.log(`[scanV2] ${url} ${rules.length} checkpoints, niche ${niche}, capture ${t1 - t0}ms judge ${Date.now() - t1}ms model ${V2_MODEL()} tiles ${ev.desktopTiles.length}+${ev.mobileTiles.length}`)
   const diag = {

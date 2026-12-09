@@ -516,7 +516,14 @@ export const MEASURED: Record<string, Measure> = {
     const share = comfortable / t.targets
     if (t.overflow) return { answer: 'fail', evidence: 'On a phone the page scrolls sideways at the footer: it is wider than the screen.' }
     if (share >= 0.75) return { answer: 'pass', evidence: `On a phone, ${t.comfortable} of ${t.targets} footer links are easy to tap: big enough and spaced apart.` }
-    return { answer: 'fail', evidence: `On a phone, only ${t.comfortable} of ${t.targets} footer links are easy to tap: they sit about ${t.typicalGap}px apart, under the 36px a thumb needs.` }
+    // describe the cramped links themselves (the typical gap can be fine: gymshark.com said "59px apart,
+    // under the 36px a thumb needs")
+    const tight = Array.isArray(t.links) ? t.links.filter(([gap, h]: number[]) => !(gap >= GAP || h >= TALL)).map(([gap]: number[]) => gap).sort((a: number, b: number) => a - b) : []
+    const tightGap = tight.length ? Math.round(tight[Math.floor(tight.length / 2)]) : null
+    const cramped = t.targets - t.comfortable
+    return { answer: 'fail', evidence: tightGap !== null && tightGap < GAP
+      ? `On a phone, ${cramped} of ${t.targets} footer links are hard to tap: they sit about ${tightGap}px apart, under the ${GAP}px a thumb needs.`
+      : `On a phone, only ${t.comfortable} of ${t.targets} footer links are easy to tap: the others are too close together or too small for a thumb.` }
   },
 
   // Search checkpoints on small stores: with under 20 products the whole range fits in the menu

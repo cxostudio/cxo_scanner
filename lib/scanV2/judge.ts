@@ -225,7 +225,7 @@ const DEVICE: Record<string, string> = {
   'Mobile only': 'judge on mobile only',
 }
 
-function describe(r: Rule): string {
+export function describe(r: Rule): string {
   const desc = r.description.replace(/\s+/g, ' ').slice(0, r.pass ? 400 : 900)
   if (!r.pass) return `- id: ${r.id}\n  question: ${r.question || r.title}\n  what good looks like: ${desc}`
   const only = (r.niches || []).filter((n) => n !== 'All')
