@@ -259,7 +259,7 @@ export async function POST(request: NextRequest) {
         const forms = Array.from(document.querySelectorAll('form[action*="/cart/add"], form[class*="product-form" i], form[id*="product-form" i]'))
           .filter((f) => !f.closest(OTHER) && f.getBoundingClientRect().height > 20)
         const buttons = Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], a'))
-          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && b.getBoundingClientRect().width > 60)
+          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && !b.closest('header, nav, footer, [class*="header" i], [class*="menu" i]') && b.getBoundingClientRect().width > 60)
         const anchor = (forms.length ? forms : buttons).sort((a, b) => near(a) - near(b))[0] || null
         // the buy box: the smallest block around the anchor that also holds the title, when that block stays a column
         let buybox: Element | null = anchor
