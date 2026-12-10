@@ -609,6 +609,21 @@ export async function cleanPage(page: Page, opts: { unroll?: boolean } = {}) {
       }
     })
     .catch(() => {})
+  // consent bars with no recognised app or button (drsquatch.com: 'Our website uses tracking technologies'):
+  // a fixed box about cookies or privacy, never the page itself
+  await page
+    .evaluate(() => {
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+        if (getComputedStyle(el).position !== 'fixed') continue
+        const r = el.getBoundingClientRect()
+        if (r.width * r.height < 2000 || r.width * r.height > vw * vh * 0.9) continue
+        const t = (el.innerText || el.shadowRoot?.textContent || '').slice(0, 600)
+        if (/cookie|consent|tracking technolog|confidentialit|traceur|your privacy/i.test(t)) el.setAttribute('data-cxo-consent', '1')
+      }
+    })
+    .catch(() => {})
   await page.keyboard.press('Escape').catch(() => {})
   // two tags: pop-ups (lifted before opening a cart drawer or a mobile menu, which are modal panels
   // too) and cookie banners (always hidden)
@@ -617,7 +632,7 @@ export async function cleanPage(page: Page, opts: { unroll?: boolean } = {}) {
     .then((h) => h.evaluate((el) => el.setAttribute('id', 'cxo-clean')))
     .catch(() => {})
   await page
-    .addStyleTag({ content: '#onetrust-consent-sdk,#didomi-host,#usercentrics-root,#CybotCookiebotDialog,[id*="cookie-banner" i],[class*="cookie-banner" i],[class*="shopify-pc__banner" i]{display:none!important}' })
+    .addStyleTag({ content: '#onetrust-consent-sdk,#didomi-host,#usercentrics-root,#CybotCookiebotDialog,[id*="cookie-banner" i],[class*="cookie-banner" i],[class*="shopify-pc__banner" i],[data-cxo-consent]{display:none!important}' })
     .catch(() => {})
   await page
     .evaluate((doUnroll: boolean) => {
@@ -1322,6 +1337,40 @@ async function measureVariants(page: Page) {
  * Mobile: scroll well past the main add-to-cart button; is an add-to-cart button still on screen,
  * in a fixed or sticky bar (or the main button itself sticks)?
  */
+/** The product price as shown: its size and weight next to the body text and the title, and how far down
+ *  the page it starts (a phone shows the top 665 px before scrolling). For the price checkpoint. */
+async function measurePriceDisplay(page: Page) {
+  return page.evaluate(() => {
+    window.scrollTo(0, 0)
+    const h1 = document.querySelector('h1')
+    if (!h1) return null
+    const hb = h1.getBoundingClientRect()
+    const money = /^(?:from\s+)?(?:[$€£¥]|CA\$|A\$|CHF|kr|zł)?\s?\d[\d.,\s]*(?:\s?(?:€|kr|zł|CHF|USD|EUR|GBP))?$/i
+    let best: { el: HTMLElement; d: number } | null = null
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+      if (el.children.length > 2) continue
+      const t = (el.innerText || '').trim()
+      if (!t || t.length > 24 || !money.test(t) || !/[$€£¥]|kr|zł|CHF/.test(t)) continue
+      const r = el.getBoundingClientRect()
+      if (!r.width || !r.height || getComputedStyle(el).textDecorationLine.includes('line-through')) continue
+      const d = Math.hypot(r.left - hb.left, r.top - hb.top)
+      if (d < 600 && (!best || d < best.d)) best = { el, d }
+    }
+    if (!best) return null
+    const ps = getComputedStyle(best.el)
+    const para = Array.from(document.querySelectorAll('p')).find((p) => (p.innerText || '').trim().length > 40)
+    const px = (v: string) => Math.round(parseFloat(v))
+    return {
+      text: (best.el.innerText || '').trim(),
+      fontPx: px(ps.fontSize),
+      weight: Number(ps.fontWeight) || 400,
+      bodyPx: px(getComputedStyle(para || document.body).fontSize),
+      titlePx: px(getComputedStyle(h1).fontSize),
+      topPx: Math.round(best.el.getBoundingClientRect().top + window.scrollY),
+    }
+  })
+}
+
 async function measureStickyAtc(page: Page) {
   return page.evaluate(async () => {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -1339,6 +1388,7 @@ async function measureStickyAtc(page: Page) {
     await sleep(300)
     const main = (document.querySelector('form[action*="/cart/add"] [type="submit"], form[action*="/cart/add"] button[name="add"]') as HTMLElement | null) || (candidates()[0] as HTMLElement | undefined) || null
     if (!main) return null
+    const mainPinned = pinned(main)
     const top = main.getBoundingClientRect().top + window.scrollY
     window.scrollTo(0, top + window.innerHeight * 1.5)
     await sleep(1000)
@@ -1351,7 +1401,7 @@ async function measureStickyAtc(page: Page) {
     }
     const hit = candidates().find((b) => onTop(b) && pinned(b))
     window.scrollTo(0, 0)
-    return { sticky: !!hit, label: hit ? ((hit as HTMLElement).innerText || '').trim().slice(0, 40) : null }
+    return { sticky: !!hit, label: hit ? ((hit as HTMLElement).innerText || '').trim().slice(0, 40) : null, followsThenLeaves: !hit && mainPinned }
   })
 }
 
@@ -2218,12 +2268,14 @@ async function mobileMenu(page: Page, width: number, height: number): Promise<Ti
   const point = await page
     .evaluate(() => {
       const MENU = /\b(menu|menü|navigation|nav|hamburger|burger|open menu|ouvrir le menu|menu openen|menú)\b/i
-      const scored = Array.from(document.querySelectorAll('button, a, [role="button"], summary, label'))
+      // custom elements count too (rothys.com: <sl-button class="js-menu-toggle">), named by class
+      const scored = Array.from(document.querySelectorAll('button, a, [role="button"], summary, label, [class*="menu-toggle" i], [class*="nav-toggle" i], [class*="burger" i], [class*="menu-icon" i]'))
         .map((el) => {
           const r = el.getBoundingClientRect()
           if (r.top > 200 || r.bottom <= 0 || r.width === 0 || r.height === 0 || r.width > 120 || r.left >= window.innerWidth) return null
           const aria = `${el.getAttribute('aria-label') || ''} ${el.getAttribute('title') || ''} ${el.getAttribute('aria-controls') || ''}`
-          const meta = `${el.id} ${el.getAttribute('class') || ''} ${el.getAttribute('for') || ''} ${el.getAttribute('data-action') || ''}`
+          // the tag too: <dna-cart-toggle class="header__menu-icon"> is the cart, not the menu
+          const meta = `${el.tagName.toLowerCase()} ${el.id} ${el.getAttribute('class') || ''} ${el.getAttribute('for') || ''} ${el.getAttribute('data-action') || ''}`
           const text = ((el as HTMLElement).innerText || '').trim()
           if (/cart|bag|basket|search|account|login|close/i.test(`${aria} ${meta}`)) return null
           let score = 0
@@ -2609,8 +2661,41 @@ async function remoteBrowser(): Promise<LaunchedBrowser> {
   return (await puppeteer.connect({ browserWSEndpoint: session.connectUrl })) as unknown as LaunchedBrowser
 }
 
+export { homeMarket, homeUrl } from './market'
+import { homeMarket, homeUrl } from './market'
+
+/** When the page still shows another country (Shopify.country, set by Shopify Markets from our IP),
+ *  switch it the way a shopper does: Shopify's own country selector form (POST /localization), then back
+ *  to the page. Returns true only when it switched (the page then needs opening again). */
+export async function switchToHome(page: Page, home: { country: string; currency: string }, url: string): Promise<boolean> {
+  const shown = await page.evaluate(() => (window as unknown as { Shopify?: { country?: string } }).Shopify?.country || '').catch(() => '')
+  if (!shown || shown === home.country) return false
+  const back = (() => { try { const u = new URL(url); return u.pathname + u.search } catch { return '/' } })()
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null),
+    page.evaluate((country: string, returnTo: string) => {
+      const f = document.createElement('form')
+      f.method = 'POST'
+      f.action = '/localization'
+      for (const [k, v] of [['form_type', 'localization'], ['utf8', '✓'], ['_method', 'put'], ['country_code', country], ['return_to', returnTo]]) {
+        const i = document.createElement('input')
+        i.type = 'hidden'; i.name = k; i.value = v
+        f.appendChild(i)
+      }
+      document.body.appendChild(f)
+      f.submit()
+    }, home.country, back).catch(() => {}),
+  ])
+  await page.waitForNetworkIdle({ idleTime: 800, timeout: 7000 }).catch(() => {})
+  const now = await page.evaluate(() => (window as unknown as { Shopify?: { country?: string } }).Shopify?.country || '').catch(() => '')
+  console.log(`[capture] country ${shown} → ${now || '?'} (home ${home.country})`)
+  return now === home.country
+}
+
 async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: boolean } = {}): Promise<Evidence> {
   const t0 = Date.now()
+  // the store's home market, asked while the browser starts
+  const homeP = homeMarket(rawUrl).catch(() => null)
   // where the time goes, per step (kept in the facts, shown in the lab diagnostics)
   const stages: Record<string, number> = {}
   let tPrev = t0
@@ -2632,10 +2717,31 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
     await desktop.setUserAgent(DESKTOP_UA)
     await desktop.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' })
     await prepare(desktop)
+    // as a shopper in the store's home country: Shopify's own country and currency cookies, on every tab of
+    // this browser, and the page without a foreign locale folder
+    const home = await homeP
+    if (home) {
+      rawUrl = homeUrl(rawUrl, home.country)
+      const bare = new URL(rawUrl).hostname.replace(/^www\./, '')
+      const cookies = [
+        { name: 'localization', value: home.country, domain: `.${bare}`, path: '/' },
+        ...(home.currency ? [{ name: 'cart_currency', value: home.currency, domain: `.${bare}`, path: '/' }] : []),
+      ]
+      await desktop.setCookie(...cookies).catch(() => {})
+    }
     mark('launch')
-    const res = await open(desktop, rawUrl).catch((e) => {
+    let res = await open(desktop, rawUrl).catch((e) => {
       throw new PageCheckError('unreachable', `We couldn't open this page (${String(e?.message || e).slice(0, 80)}).`)
     })
+    // a geo redirect to another country's folder anyway (an app, not Shopify): back to the home page once
+    if (home) {
+      if (await switchToHome(desktop, home, rawUrl)) res = (await open(desktop, rawUrl).catch(() => res)) ?? res
+      const back = homeUrl(desktop.url(), home.country)
+      if (back !== desktop.url()) {
+        console.log(`[capture] redirected to ${desktop.url()}, back to ${back}`)
+        res = (await open(desktop, back).catch(() => res)) ?? res
+      }
+    }
     mark('desktopOpen')
 
     // page check: is this really the product page?
@@ -2733,6 +2839,7 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         mobileTiles = await tiles(mobile, 'mobile', MOBILE.width, MOBILE.height, mobileMax)
         if (bannerShot) mobileTiles.push({ label: 'mobile first screen as it opens, with the cookie banner (only for the cookie banner check)', dataUrl: `data:image/jpeg;base64,${bannerShot}` })
         if (detectPageTypeFromUrl(finalUrl) === 'product') mobileFacts.stickyAtc = await measureStickyAtc(mobile).catch(() => null)
+        if (detectPageTypeFromUrl(finalUrl) === 'product') mobileFacts.priceDisplay = await measurePriceDisplay(mobile).catch(() => null)
         mobileFacts.headerSearch = await measureHeaderSearch(mobile).catch(() => null)
         // the hero can be a slider on phones only (some themes show one slide on desktop)
         if (homePath) mobileFacts.heroMotion = await heroMotion(mobile).catch(() => undefined)

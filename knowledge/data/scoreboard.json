@@ -18,12 +18,12 @@
   "verdict": "ready"
  },
  {
-  "agree": 2,
+  "agree": 3,
   "area": "Checkout form",
   "falseFails": 0,
   "flips": 0,
   "id": "rec0MZqSu1LFuM9BI",
-  "labelled": 2,
+  "labelled": 3,
   "method": "AI on screenshots",
   "min": 5,
   "mismatches": [],
@@ -359,22 +359,22 @@
   "verdict": "live"
  },
  {
-  "agree": 4,
+  "agree": 7,
   "area": "Buy box",
   "falseFails": 0,
   "flips": 0,
   "id": "rec5bat6b8tYeSH4V",
-  "labelled": 4,
+  "labelled": 7,
   "method": "AI on screenshots",
   "min": 5,
   "mismatches": [],
-  "runs": 3,
+  "runs": 1,
   "secondAgree": 0,
   "secondLabelled": 0,
   "status": "Draft",
   "title": "Is there a size guide next to the size picker that opens without leaving the page?",
   "unknown": 0,
-  "verdict": "testing"
+  "verdict": "ready"
  },
  {
   "agree": 13,
@@ -476,6 +476,24 @@
   "title": "On desktop, does leaving the page trigger one relevant offer or reminder?",
   "unknown": 0,
   "verdict": "ready"
+ },
+ {
+  "agree": 1,
+  "area": "Buy box",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "rec73qtZIjVoUhyeg",
+  "labelled": 1,
+  "method": "AI on screenshots",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Is there help choosing a shade (shade finder, swatches on several skin tones, quiz)?",
+  "unknown": 0,
+  "verdict": "testing"
  },
  {
   "agree": 19,
@@ -669,12 +687,12 @@
   "verdict": "live"
  },
  {
-  "agree": 3,
+  "agree": 4,
   "area": "Reviews and social proof",
   "falseFails": 0,
   "flips": 0,
   "id": "rec8XAYwontruAjn9",
-  "labelled": 3,
+  "labelled": 4,
   "method": "AI + measured",
   "min": 5,
   "mismatches": [],
@@ -1223,6 +1241,24 @@
   "title": "Is the store rating with its review count shown in the first two screens?",
   "unknown": 0,
   "verdict": "testing"
+ },
+ {
+  "agree": 4,
+  "area": "Technical",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "reccq6hbLRpKmxRqN",
+  "labelled": 4,
+  "method": "Measured",
+  "min": 3,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "When a product link is shared, does the preview show the product image, name and price?",
+  "unknown": 0,
+  "verdict": "ready"
  },
  {
   "agree": 13,
@@ -2628,12 +2664,12 @@
   "verdict": "testing"
  },
  {
-  "agree": 3,
+  "agree": 4,
   "area": "Buy box",
   "falseFails": 0,
   "flips": 0,
   "id": "recMjxXo5y152sMVV",
-  "labelled": 3,
+  "labelled": 4,
   "method": "AI on screenshots",
   "min": 5,
   "mismatches": [],
@@ -2780,6 +2816,42 @@
   "title": "For packs and sets, does the page show everything that is included?",
   "unknown": 0,
   "verdict": "demote"
+ },
+ {
+  "agree": 2,
+  "area": "Description and details",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "recOEOW9SVt4lVp8t",
+  "labelled": 2,
+  "method": "AI + measured",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Is the full ingredient list or nutrition / supplement facts readable on the page (text, or an image you can zoom)?",
+  "unknown": 0,
+  "verdict": "testing"
+ },
+ {
+  "agree": 1,
+  "area": "Buy box",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "recoKwMh2pE1OeCzH",
+  "labelled": 1,
+  "method": "AI on screenshots",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Is there fit advice next to the size selector (\"runs small, size up\" or a size finder)?",
+  "unknown": 0,
+  "verdict": "testing"
  },
  {
   "agree": 12,
@@ -3128,6 +3200,24 @@
   "verdict": "testing"
  },
  {
+  "agree": 1,
+  "area": "Description and details",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "recRV0TpS8c0QSRGD",
+  "labelled": 1,
+  "method": "AI on screenshots",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Does the page explain delivery for bulky items (to which room, assembly, delivery window)?",
+  "unknown": 0,
+  "verdict": "testing"
+ },
+ {
   "agree": 49,
   "area": "Header",
   "falseFails": 0,
@@ -3252,6 +3342,24 @@
   "title": "Is the order summary clear, and on mobile collapsed with the total still visible?",
   "unknown": 0,
   "verdict": "ready"
+ },
+ {
+  "agree": 3,
+  "area": "Header",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "recSP8Q47qohq7z8e",
+  "labelled": 3,
+  "method": "AI on screenshots",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Is there a product finder or quiz for shoppers who don't know what to pick?",
+  "unknown": 0,
+  "verdict": "testing"
  },
  {
   "agree": 15,
@@ -3773,12 +3881,12 @@
   "verdict": "testing"
  },
  {
-  "agree": 3,
+  "agree": 13,
   "area": "Footer",
   "falseFails": 0,
   "flips": 0,
   "id": "recwUrPT3ImIW25Bj",
-  "labelled": 3,
+  "labelled": 13,
   "method": "AI + measured",
   "min": 5,
   "mismatches": [],
@@ -3788,7 +3896,7 @@
   "status": "Draft",
   "title": "Is there a \"Track my order\" link in the header, footer or help menu that works without an account?",
   "unknown": 0,
-  "verdict": "testing"
+  "verdict": "ready"
  },
  {
   "agree": 10,
@@ -3823,6 +3931,24 @@
   "secondLabelled": 1,
   "status": "Draft",
   "title": "Does the checkout give a real, time-based reason to order now?",
+  "unknown": 0,
+  "verdict": "testing"
+ },
+ {
+  "agree": 1,
+  "area": "Gallery",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "recwzmVtXtZ6BZZ0v",
+  "labelled": 1,
+  "method": "AI on screenshots",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Are the product's dimensions shown visually (a diagram or dimensions on a photo), not only in a table?",
   "unknown": 0,
   "verdict": "testing"
  },
@@ -4063,15 +4189,17 @@
   "verdict": "demote"
  },
  {
-  "agree": 49,
+  "agree": 53,
   "area": "Header",
   "falseFails": 4,
   "flips": 10,
   "id": "recy4v2IJlY07COSY",
-  "labelled": 61,
+  "labelled": 67,
   "method": "AI on screenshots",
   "min": 5,
   "mismatches": [
+   "4fec011e-75de-4cca-a757-c793b07580ff",
+   "604c27dd-2f8a-4baf-b29f-f4ae9c8fe4fe",
    "35cd9c76-fd36-4fe2-b046-60ca3ced5f59",
    "6a8d6443-411d-463b-b9eb-fb7932f5abbc",
    "56dc89fd-e535-46df-a291-d7560c83b2cc",
@@ -4355,6 +4483,24 @@
   "title": "For higher order values, does the cart show the installment amount?",
   "unknown": 0,
   "verdict": "audit"
+ },
+ {
+  "agree": 2,
+  "area": "Buy box",
+  "falseFails": 0,
+  "flips": 0,
+  "id": "recZNvzoBeB2VYmVY",
+  "labelled": 2,
+  "method": "AI on screenshots",
+  "min": 5,
+  "mismatches": [],
+  "runs": 1,
+  "secondAgree": 0,
+  "secondLabelled": 0,
+  "status": "Draft",
+  "title": "Can subscribers pause, skip or cancel by themselves, and does the product page say so?",
+  "unknown": 0,
+  "verdict": "testing"
  },
  {
   "agree": 11,

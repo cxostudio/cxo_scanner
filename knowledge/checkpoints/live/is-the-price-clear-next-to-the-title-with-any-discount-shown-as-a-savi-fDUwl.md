@@ -18,11 +18,11 @@ Are product prices and any discounts clearly displayed?
 
 **Pass when**
 
-The price is visible in the first screen next to the title; a discount shows the old price struck through or the saving.
+The price sits next to the title in the first screen (on a phone: the top 665 px, what an iPhone shows before scrolling) and stands out: clearly bigger or bolder than the body text around it. A discount shows the old price struck through or the saving.
 
 **Fail when**
 
-The price is hidden, tiny, below the fold, or a discount is not made visible.
+The price is hidden, below the first screen on a phone, or no bigger or bolder than the body text around it (it reads like a caption), or a discount is not made visible. Say which one in the evidence, with the sizes when measured.
 
 **Not relevant when**
 

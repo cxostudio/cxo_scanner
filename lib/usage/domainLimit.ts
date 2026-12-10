@@ -1,5 +1,5 @@
+import { isLimitFree } from '@/lib/usage/creators'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { isTestEmail } from '@/lib/conversionCheckpoints/pageType'
 import { noStoreFetch } from '@/lib/supabaseFetch'
 
 /**
@@ -34,14 +34,14 @@ export async function checkDomainLimit(email: string, url: string, scanId?: stri
   const host = storeHost(url)
   const open: DomainLimitResult = { allowed: true, used: 0, limit: DOMAIN_DAILY_LIMIT, host }
   const sb = db()
-  if (!sb || !host || isTestEmail(email)) return open
+  if (!sb || !host || isLimitFree(email)) return open
   try {
     const since = new Date(Date.now() - 24 * 3600_000).toISOString()
     const { data, error } = await sb.from('scan_jobs').select('scan_id,url,email,status')
       .gte('created_at', since).ilike('url', `%${host}%`).neq('status', 'failed').limit(200)
     if (error) { console.error('[domainLimit] failing open:', error.message); return open }
     // a background scan counts once it has an email (a visitor who left at the URL step used nothing)
-    const used = (data || []).filter((r) => r.scan_id !== scanId && !String(r.scan_id).startsWith('report_') && storeHost(r.url) === host && !!r.email && !isTestEmail(r.email)).length
+    const used = (data || []).filter((r) => r.scan_id !== scanId && !String(r.scan_id).startsWith('report_') && storeHost(r.url) === host && !!r.email && !isLimitFree(r.email)).length
     return { allowed: used < DOMAIN_DAILY_LIMIT, used, limit: DOMAIN_DAILY_LIMIT, host }
   } catch (e) {
     console.error('[domainLimit] failing open:', e)

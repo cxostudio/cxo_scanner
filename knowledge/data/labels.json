@@ -764,6 +764,39 @@
  },
  {
   "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "There is no order tracking link visible in the header or footer.",
+    "scanner": "fail"
+   },
+   "recy4v2IJlY07COSY": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The top-level header navigation consists only of generic links including Shop All, About Us, and Subscribe & Save rather than specific product categories.",
+    "scanner": "fail"
+   }
+  },
+  "createdAt": "2026-12-09T07:57:24.253Z",
+  "id": "17fb0fde-0b20-4c4b-ad07-6773ee8dec2d",
+  "niche": "Home and furniture",
+  "source": "test",
+  "url": "https://packagefreeshop.com/"
+ },
+ {
+  "answers": {
    "rec4FB41t10SPslqM": {
     "label": "fail",
     "mode": "review",
@@ -814,6 +847,57 @@
   "niche": "Pets",
   "source": "test",
   "url": "https://gigi-store.be/collections/colliers/products/collier-sahara"
+ },
+ {
+  "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "na",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "reco4YnNSMmq5oBep": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recvYVNn9bWckSevA": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "There is no Track Order or order status link in the header or footer.",
+    "scanner": "fail"
+   },
+   "recy4v2IJlY07COSY": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The visible desktop header only displays generic links like SHOP and FIND IN STORE rather than direct product categories like Cookies or Wafers.",
+    "scanner": "fail"
+   }
+  },
+  "createdAt": "2026-12-09T07:59:17.381Z",
+  "id": "257de6de-5267-43d1-804d-bbcec1aaf6f1",
+  "niche": "Food and drink",
+  "source": "test",
+  "url": "https://partakefoods.com/"
  },
  {
   "answers": {
@@ -919,6 +1003,57 @@
  },
  {
   "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "na",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "reco4YnNSMmq5oBep": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recvYVNn9bWckSevA": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "There is no direct order tracking link in the header or footer without logging into an account.",
+    "scanner": "fail"
+   },
+   "recy4v2IJlY07COSY": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "Top-level navigation uses generic labels such as Shop, Bestsellers, Monthly Deals, and Learn instead of direct product categories.",
+    "scanner": "fail"
+   }
+  },
+  "createdAt": "2026-12-09T07:41:11.814Z",
+  "id": "3ad20372-c31a-49dc-9054-dec1a1456c1d",
+  "niche": "Food and drink",
+  "source": "test",
+  "url": "https://kettleandfire.com/"
+ },
+ {
+  "answers": {
    "recaOn94y8pUSo5JK": {
     "label": "pass",
     "mode": "review",
@@ -970,6 +1105,57 @@
   "niche": "Other",
   "source": "test",
   "url": "https://cornhole.dk/"
+ },
+ {
+  "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "reco4YnNSMmq5oBep": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recvYVNn9bWckSevA": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The footer includes a direct link to order tracking.",
+    "scanner": "pass"
+   },
+   "recy4v2IJlY07COSY": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The desktop header navigation clearly displays clear category links including Women, Bags, Men, and Kids.",
+    "scanner": "pass"
+   }
+  },
+  "createdAt": "2026-12-09T08:01:46.998Z",
+  "id": "4fec011e-75de-4cca-a757-c793b07580ff",
+  "niche": "Fashion",
+  "source": "test",
+  "url": "https://rothys.com/"
  },
  {
   "answers": {
@@ -1153,6 +1339,114 @@
   "niche": "Home and furniture",
   "source": "test",
   "url": "https://esteden.be"
+ },
+ {
+  "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recSP8Q47qohq7z8e": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "With a large skincare catalog, there is no skincare quiz or guided routine finder linked on the homepage or menu.",
+    "scanner": "fail"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "na",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "reco4YnNSMmq5oBep": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recvYVNn9bWckSevA": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "There is no track my order or order status link in the header or footer navigation.",
+    "scanner": "fail"
+   },
+   "recy4v2IJlY07COSY": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The top-level header navigation uses generic labels (SHOP, FRESHLY MADE, ABOUT, JOURNAL) rather than directly displaying specific product categories.",
+    "scanner": "fail"
+   }
+  },
+  "createdAt": "2026-12-09T07:52:04.872Z",
+  "id": "5ca3fdc2-1288-44c5-9b55-4168f4cb7124",
+  "niche": "Beauty and skincare",
+  "source": "test",
+  "url": "https://nuori.com/"
+ },
+ {
+  "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "reco4YnNSMmq5oBep": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recvYVNn9bWckSevA": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "A Track Your Order link is present under the Help section in the footer, leading to a dedicated order tracking page.",
+    "scanner": "pass"
+   },
+   "recy4v2IJlY07COSY": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The desktop header navigation clearly displays top-level department links for Women, Men, and Accessories.",
+    "scanner": "pass"
+   }
+  },
+  "createdAt": "2026-12-09T07:33:56.754Z",
+  "id": "604c27dd-2f8a-4baf-b29f-f4ae9c8fe4fe",
+  "niche": "Fashion",
+  "source": "test",
+  "url": "https://gymshark.com/"
  },
  {
   "answers": {
@@ -1644,6 +1938,12 @@
  },
  {
   "answers": {
+   "rec5bat6b8tYeSH4V": {
+    "label": "na",
+    "mode": "review",
+    "reason": "The product is a cornhole set, which does not have sizes that require a size guide.",
+    "scanner": "na"
+   },
    "rec7y312t00iNPOu7": {
     "label": "pass",
     "mode": "review",
@@ -1737,6 +2037,57 @@
  },
  {
   "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recSP8Q47qohq7z8e": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "There is no product finder or routine quiz linked from the menu or homepage to help shoppers select the right grooming tools.",
+    "scanner": "fail"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "na",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "reco4YnNSMmq5oBep": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recvYVNn9bWckSevA": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The Manage Orders link in the footer directs to an account login page rather than a standalone order lookup tool.",
+    "scanner": "fail"
+   }
+  },
+  "createdAt": "2026-12-09T07:47:54.352Z",
+  "id": "8aa05979-c373-4c3e-a2d5-46946246fdce",
+  "niche": "Beauty and skincare",
+  "source": "test",
+  "url": "https://manscaped.com/"
+ },
+ {
+  "answers": {
    "recnN4ORFMdnLu75U": {
     "label": "fail",
     "mode": "review",
@@ -1749,6 +2100,120 @@
   "niche": "Other",
   "source": "test",
   "url": "https://eu.hismileteeth.com/"
+ },
+ {
+  "answers": {
+   "recLak6GbIWdNz9I6": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recU8E5qJOz0455dt": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The footer provides a direct Meine Bestellung verfolgen tracking link pointing to AfterShip.",
+    "scanner": "pass"
+   }
+  },
+  "createdAt": "2026-12-09T07:54:33.824Z",
+  "id": "a8456fda-44d3-48a9-8cb3-53824541fb59",
+  "niche": "Fashion",
+  "source": "test",
+  "url": "https://ohpolly.com/"
+ },
+ {
+  "answers": {
+   "rec5bat6b8tYeSH4V": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "A Size chart link is placed directly above the size selector alongside a fit recommendation.",
+    "scanner": "pass"
+   },
+   "rec7y312t00iNPOu7": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "rec8XAYwontruAjn9": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The customer reviews section displays several recent reviews submitted within the past few weeks.",
+    "scanner": "pass"
+   },
+   "rec9A2ytNFmDVzM40": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recGtf0uyLiIAUc8S": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recJz9Awcl2ziJYy2": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recMjxXo5y152sMVV": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The price clearly notes (includes duties & taxes) right next to the EUR amount.",
+    "scanner": "pass"
+   },
+   "reccq6hbLRpKmxRqN": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "Shopify handles this by default.",
+    "scanner": "pass"
+   },
+   "reckvvOz1p1ZbqVVZ": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recnN4ORFMdnLu75U": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
+   "recoKwMh2pE1OeCzH": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "Fit advice stating 'Runs big. Size down for a better fit.' sits directly above the size selector.",
+    "scanner": "pass"
+   },
+   "recwUrPT3ImIW25Bj": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The footer provides a direct link to the order tracking page.",
+    "scanner": "pass"
+   }
+  },
+  "createdAt": "2026-12-09T08:13:02.765Z",
+  "id": "aae549c3-2f24-419f-8e2e-52674b8e6646",
+  "niche": "Fashion",
+  "source": "test",
+  "url": "https://rothys.com/en-nl/products/womens-apres-clog-revelvet-pecan"
  },
  {
   "answers": {
@@ -1851,6 +2316,21 @@
   "niche": "Other",
   "source": "test",
   "url": "https://cafedesguerriers.fr/"
+ },
+ {
+  "answers": {
+   "recwUrPT3ImIW25Bj": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The footer includes a direct link to Track My Order under the Support section.",
+    "scanner": "pass"
+   }
+  },
+  "createdAt": "2026-12-09T08:05:04.779Z",
+  "id": "c55b6aec-0c5a-4ba1-970d-6c537948fbb5",
+  "niche": "Home and furniture",
+  "source": "test",
+  "url": "https://ruggable.com/"
  },
  {
   "answers": {
@@ -4504,6 +4984,12 @@
     "second": "pass",
     "secondReason": "There is a newsletter signup form in the footer with an email input field."
    },
+   "reckvvOz1p1ZbqVVZ": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "This is measured in the page code, and the scanner could not measure it on this page.",
+    "scanner": "unknown"
+   },
    "reclQdBoVB7WVViZd": {
     "label": "fail",
     "reason": "The page does not state how many people have bought or use the product.",
@@ -4799,6 +5285,24 @@
     "reason": "Prices are displayed in euros without stating whether VAT is included.",
     "scanner": "fail"
    },
+   "recOEOW9SVt4lVp8t": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The Composition accordion and nutritional graphic display the full ingredient amounts and nutrition facts clearly.",
+    "scanner": "pass"
+   },
+   "recZNvzoBeB2VYmVY": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "The subscription box explicitly notes that the plan is cancellable in 1 click after 3 months.",
+    "scanner": "pass"
+   },
+   "reccq6hbLRpKmxRqN": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "Shopify handles this by default.",
+    "scanner": "pass"
+   },
    "reckvvOz1p1ZbqVVZ": {
     "label": "pass",
     "mode": "review",
@@ -4826,6 +5330,12 @@
     "reason": "The store does not operate a delivery membership or subscription program.",
     "scanner": "na"
    },
+   "rec73qtZIjVoUhyeg": {
+    "label": "na",
+    "mode": "review",
+    "reason": "This sleep mask offers fabric color choices rather than cosmetic skin shades.",
+    "scanner": "na"
+   },
    "rec8XAYwontruAjn9": {
     "label": "pass",
     "mode": "review",
@@ -4849,6 +5359,30 @@
     "mode": "review",
     "reason": "Prices are displayed in euros for Germany and Netherlands storefronts without stating that VAT is included.",
     "scanner": "fail"
+   },
+   "recOEOW9SVt4lVp8t": {
+    "label": "na",
+    "mode": "review",
+    "reason": "The product is a silk eye mask accessory and does not contain chemical ingredients, nutrition facts, or ingestible formulas.",
+    "scanner": "na"
+   },
+   "recSP8Q47qohq7z8e": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "There is no product finder or quiz linked from the menu or page to help shoppers choose between different sleep products and accessories.",
+    "scanner": "fail"
+   },
+   "recZNvzoBeB2VYmVY": {
+    "label": "na",
+    "mode": "review",
+    "reason": "No subscription purchase option is offered on this product page.",
+    "scanner": "na"
+   },
+   "reccq6hbLRpKmxRqN": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "Shopify handles this by default.",
+    "scanner": "pass"
    },
    "reckvvOz1p1ZbqVVZ": {
     "label": "pass",
@@ -4895,10 +5429,28 @@
     "reason": "The price displays as €2.947,00 without stating that VAT is included.",
     "scanner": "fail"
    },
+   "recRV0TpS8c0QSRGD": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The delivery section gives an estimated date window but does not clarify room of choice delivery or assembly details for this sofa.",
+    "scanner": "fail"
+   },
+   "reccq6hbLRpKmxRqN": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "Shopify handles this by default.",
+    "scanner": "pass"
+   },
    "recwUrPT3ImIW25Bj": {
     "label": "fail",
     "mode": "review",
     "reason": "There is no order tracking link in the header, footer, or navigation menu.",
+    "scanner": "fail"
+   },
+   "recwzmVtXtZ6BZZ0v": {
+    "label": "fail",
+    "mode": "review",
+    "reason": "The product dimensions are only listed in text and are not shown visually on any gallery diagram or image.",
     "scanner": "fail"
    }
   },
@@ -4907,6 +5459,21 @@
   "niche": "Home and furniture",
   "source": "test",
   "url": "https://www.esteden.be/products/ethnicraft-outdoor-canape-jack-teck-2-places-tissu-bourgogne-180-x-90-x-h73"
+ },
+ {
+  "answers": {
+   "rec5bat6b8tYeSH4V": {
+    "label": "pass",
+    "mode": "review",
+    "reason": "A Size chart link is placed directly above the size grid in the buy box alongside a fit recommendation.",
+    "scanner": "pass"
+   }
+  },
+  "createdAt": "2026-12-08T11:51:07.983Z",
+  "id": "eval-202612081136-rothys",
+  "niche": "Fashion",
+  "source": "test",
+  "url": "https://rothys.com/products/womens-almond-toe-ballet-flat-revelvet-mulberry-lattice"
  },
  {
   "answers": {
@@ -6984,6 +7551,12 @@
  },
  {
   "answers": {
+   "rec0MZqSu1LFuM9BI": {
+    "label": "na",
+    "mode": "review",
+    "reason": "The store does not appear to offer a delivery subscription plan.",
+    "scanner": "na"
+   },
    "rec26fX1nyMt7UkTa": {
     "label": "pass",
     "mode": "review",

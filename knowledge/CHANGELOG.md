@@ -56,3 +56,29 @@ What changed, why, and how to undo it. Newest first. Rules, accuracy and lessons
 ### AI model
 - `google/gemini-2.5-flash` was retired on OpenRouter (every AI check came back "couldn't check").
   Main model `google/gemini-3.7-flash`, backup `google/gemini-2.5-pro` when a model is gone.
+
+## 9 Dec: results page screenshots and pins (Dr Squatch feedback)
+- Cookie banners on result screenshots: banner closed 3 times (load, +1.8 s, right before the shot), also inside shadow roots, plus known consent apps hidden (Transcend, Osano, TrustArc, Termly, Sourcepoint, iubenda, Axeptio, tarteaucitron) and any fixed box talking about cookies/privacy. Undo: app/api/locate/route.ts closeConsent.
+- Delivery, shipping and returns findings pin on the buy box line itself ("Get it by", "Free shipping", "30-day returns") instead of the add-to-cart button: anchors a4/a5/a6. Undo: remove the `lines` block in locate.
+- Full-page screenshot height raised: desktop 2600 → 5200 px, mobile 3600 → 7000 px (Dr Squatch stopped before reviews and FAQ).
+
+## 9 Dec: UGC creator emails, test mode for cxo.studio only
+- Andrew (UGC) used andrew+test@gmail.com: +test put him in test mode (homepage scanned as is, 78 checks with Drafts, lab view), 17 couldn't run, results email blocked. Not what visitors see.
+- Test mode (lab, Drafts, no homepage → best seller switch) is now @cxo.studio only (lib/conversionCheckpoints/pageType.ts isTestEmail).
+- +test addresses and UGC creators get the normal visitor flow with no daily or per-store limit (lib/usage/creators.ts isLimitFree). Creators are listed as SHA-256 hashes (public repo). Website /start sends +test emails through the background scan like everyone (cxo-studio Onboarding.astro).
+- Undo: restore the +test regex in isTestEmail and in Onboarding.astro.
+
+## 9 Dec: Gymshark feedback (Louis review of the free scan)
+- Phone preview on results: dashed line where an iPhone's first screen ends (665 px of the 844 px capture). Judge told the same: first screen on a phone = top 665 px. Gymshark's price at 710 px was correctly "below the fold" but looked visible in the preview.
+- Floating add-to-cart bars (Gymshark mobile) are no longer hidden on the pin screenshot, so button findings pin on the button, not the size picker.
+- Sticky add-to-cart: when the button follows the buy box then scrolls away, the evidence now says so (still a fail).
+- Judge: when an answer only exists inside a closed tab or drawer, the evidence quotes it ("Free 30-day returns is written, but only inside the Delivery & Returns panel"). Gymshark's 30-day policy was read; the verdict stood, the wording was poor.
+
+## 9 Dec: same page, same answer + accuracy fixes
+- Verdict memory (lib/scanV2/memory.ts): the AI's verdicts for a page are reused for 24 h when the page text (numbers ignored), the checkpoint definition, the deployed code and the model are all unchanged. Anything else is judged fresh. Measured checks always rerun. Lab re-judge never uses it. Off switch: SCAN_MEMORY=off. Stored in Supabase Storage bucket verdict-memory.
+- Footer tap targets: the evidence now describes the cramped links (Gymshark said "59px apart, under the 36px a thumb needs").
+- Price: measured on mobile (mobileFacts.priceDisplay: font size and weight vs body and title, distance from the top). Gymshark: $22 at 14px bold, body 14px, title 24px, 710px down.
+- Mobile menu: custom-element menu buttons are found (rothys.com <sl-button class="js-menu-toggle">); the cart toggle is told apart by its tag.
+
+## 9 Dec: stores seen as their home shoppers see them
+- The scanner runs in Frankfurt; stores selling abroad showed us their EU store (rothys.com/en-de, glossier.com/en-de: EU prices, banners, shipping lines). Capture and the pin screenshots now read the store's home country from Shopify's /meta.json, set Shopify's country and currency cookies (localization, cart_currency), drop a foreign locale folder (/en-de), and go back once if an app redirects anyway. Stores we can't read, or that block by IP, are scanned as before. Undo: homeMarket in lib/scanV2/capture.ts and the block in app/api/locate/route.ts.

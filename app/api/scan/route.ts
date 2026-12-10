@@ -1,3 +1,4 @@
+import { isLimitFree } from '@/lib/usage/creators'
 import { getJob, moveStatus } from '@/lib/scanJobs/store'
 import { saveFlowImages } from '@/lib/fullReport/images'
 import { NextRequest, NextResponse } from 'next/server'
@@ -58,7 +59,7 @@ import { runScanV2, judgeEvidence, PageCheckError } from '@/lib/scanV2'
 import { captureEvidence } from '@/lib/scanV2/capture'
 import { V2_MODEL } from '@/lib/scanV2/judge'
 import { saveEvidence, loadEvidence } from '@/lib/scanJobs/evidence'
-import { isBypass, isInternalEmail } from '@/lib/usage/bypass'
+import { isBypass } from '@/lib/usage/bypass'
 import { saveTestScan } from '@/lib/lab/store'
 import { saveLeadScan } from '@/lib/leads/store'
 import { checkDomainLimit, domainLimitMessage } from '@/lib/usage/domainLimit'
@@ -1090,7 +1091,7 @@ export async function POST(request: NextRequest) {
     // success return below). Defensive: the client also pre-checks via
     // /api/scan/limit. Fails open if Supabase is unconfigured/unreachable.
     // Louis's browsers (bypass cookie, any network) skip the limits
-    if (email && !isBypass(request) && !isInternalEmail(email)) {
+    if (email && !isBypass(request) && !isLimitFree(email)) {
       const limit = await checkScanLimit(email)
       if (!limit.allowed) {
         return NextResponse.json(
@@ -1241,7 +1242,7 @@ export async function POST(request: NextRequest) {
           const captureMs = Date.now() - t0
           if (jobId) await moveStatus(jobId, 'capturing', 'judging').catch(() => false)
           const t1 = Date.now()
-          const j = await judgeEvidence(ev, v2Rules, apiKey)
+          const j = await judgeEvidence(ev, v2Rules, apiKey, { memory: true })
           const judgeMs = Date.now() - t1
           console.log(`[scan] background ${scanId} ${validUrl} capture ${captureMs}ms judge ${judgeMs}ms`)
           v2 = { results: j.results, screenshot: ev.desktopTiles[0]?.dataUrl ?? null, niche: j.niche, evidence: ev, timings: { captureMs, judgeMs, stageMs: ev.facts.stageMs } as never, model: V2_MODEL(), diag: { measured: j.measured, usage: j.usage, checkpoints: v2Rules.length } as never }
@@ -1249,7 +1250,7 @@ export async function POST(request: NextRequest) {
           const ev = await loadEvidence(scanId!)
           if (!ev) return NextResponse.json({ error: 'capture not found', code: 'no_capture' }, { status: 409 })
           const t1 = Date.now()
-          const j = await judgeEvidence(ev, v2Rules, apiKey)
+          const j = await judgeEvidence(ev, v2Rules, apiKey, { memory: true })
           v2 = { results: j.results, screenshot: ev.desktopTiles[0]?.dataUrl ?? null, niche: j.niche, evidence: ev, timings: { captureMs: 0, judgeMs: Date.now() - t1 }, model: V2_MODEL(), diag: { measured: j.measured, usage: j.usage, checkpoints: v2Rules.length } as never }
         } else {
           v2 = await runScanV2(validUrl, v2Rules, apiKey, { extended: paidScan })

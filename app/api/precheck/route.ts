@@ -28,11 +28,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'invalid url' }, { status: 400 })
   }
   const host = url.hostname.replace(/^www\./, '')
-  const out = { ok: true, host, url: url.toString(), shopify: null as boolean | null, title: '', image: '', favicon: '' }
+  let pageHtml = ''
+  const out = { ok: true, host, url: url.toString(), shopify: null as boolean | null, title: '', image: '', favicon: '', currency: '' }
   try {
     const res = await fetch(url.toString(), { headers: { 'User-Agent': UA, Accept: 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(7000) })
     const headerSays = !!(res.headers.get('x-shopid') || res.headers.get('x-shopify-stage') || res.headers.get('x-sorting-hat-shopid') || /shopify/i.test(res.headers.get('powered-by') || ''))
     const html = (await res.text()).slice(0, 400_000)
+    pageHtml = html
     if (res.ok || headerSays) out.shopify = headerSays || SHOPIFY_HTML.test(html)
     // a bot wall or an error page tells us nothing: leave it unknown
     if (!res.ok && !headerSays) out.shopify = null
@@ -44,6 +46,26 @@ export async function GET(req: NextRequest) {
     if (icon) out.favicon = new URL(icon.startsWith('//') ? `https:${icon}` : icon, res.url || url.toString()).toString()
   } catch {
     // unreachable or too slow: unknown, the scan will find out
+  }
+  // the store's home currency, for the revenue and order value questions on /start: Shopify's /meta.json
+  // gives the shop's own currency (the page itself shows Frankfurt, where we run, EU prices). Headless
+  // fronts (www.drsquatch.com) 404 there while the bare domain answers: try both, then the page's
+  // own product data (priceCurrency, og:price:currency)
+  if (out.shopify) {
+    const hosts = [url.hostname, url.hostname.startsWith('www.') ? url.hostname.slice(4) : `www.${url.hostname}`]
+    for (const h of hosts) {
+      if (out.currency) break
+      try {
+        const m = await fetch(`https://${h}/meta.json`, { headers: { 'User-Agent': UA, Accept: 'application/json' }, redirect: 'follow', signal: AbortSignal.timeout(2500) })
+        if (!m.ok) continue
+        const j = (await m.json()) as { currency?: string }
+        if (typeof j.currency === 'string' && /^[A-Z]{3}$/.test(j.currency)) out.currency = j.currency
+      } catch {}
+    }
+    if (!out.currency && pageHtml) {
+      const c = pageHtml.match(/"priceCurrency"\s*:\s*"([A-Z]{3})"/) || pageHtml.match(/property=["'](?:og:price:currency|product:price:currency)["'][^>]+content=["']([A-Z]{3})/i)
+      if (c) out.currency = c[1].toUpperCase()
+    }
   }
   return NextResponse.json(out, { headers: { 'Cache-Control': 'public, s-maxage=600' } })
 }

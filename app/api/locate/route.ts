@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import type { Page } from 'puppeteer-core'
 import { OpenRouter } from '@openrouter/sdk'
 import { launchPuppeteerBrowser } from '@/lib/puppeteer/launchPuppeteer'
-import { prepare as prepareForScan, open as openLikeScan } from '@/lib/scanV2/capture'
+import { prepare as prepareForScan, open as openLikeScan, homeMarket, homeUrl, switchToHome } from '@/lib/scanV2/capture'
 
 /**
  * POST /api/locate: pins scan findings on the page.
@@ -20,9 +20,10 @@ export const runtime = 'nodejs'
 export const maxDuration = 120
 
 const DEVICES = {
-  desktop: { width: 1440, height: 900, maxHeight: 2600, mobile: false },
+  // tall enough for reviews and FAQ further down (drsquatch.com stopped mid-page at 2600)
+  desktop: { width: 1440, height: 900, maxHeight: 5200, mobile: false },
   // a phone: the product area runs much longer, so capture deeper
-  mobile: { width: 390, height: 844, maxHeight: 3600, mobile: true },
+  mobile: { width: 390, height: 844, maxHeight: 7000, mobile: true },
 } as const
 type Device = keyof typeof DEVICES
 const MOBILE_UA =
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
   // lab: region 'bottom' returns only a capture of the end of the page (footer examples), no pins
   const bottomOnly = body.region === 'bottom'
   if (!raw || (!findings.length && !bottomOnly)) return NextResponse.json({ error: 'url and findings are required' }, { status: 400 })
-  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
+  let url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
 
   let browser: Awaited<ReturnType<typeof launchPuppeteerBrowser>> | null = null
   try {
@@ -65,26 +66,24 @@ export async function POST(request: NextRequest) {
     // scripts run): some stores render a blank page to a plain headless load (deathwishcoffee.com)
     await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' })
     await prepareForScan(page)
+    // the store as its home shoppers see it, like the scan (same cookies, no foreign locale folder)
+    const home = await homeMarket(url).catch(() => null)
+    if (home) {
+      url = homeUrl(url, home.country)
+      const bare = new URL(url).hostname.replace(/^www\./, '')
+      await page.setCookie({ name: 'localization', value: home.country, domain: `.${bare}`, path: '/' }, ...(home.currency ? [{ name: 'cart_currency', value: home.currency, domain: `.${bare}`, path: '/' }] : [])).catch(() => {})
+    }
     await openLikeScan(page, url)
+    if (home && (await switchToHome(page, home, url).catch(() => false))) await openLikeScan(page, url).catch(() => undefined)
+    if (home && homeUrl(page.url(), home.country) !== page.url()) await openLikeScan(page, homeUrl(page.url(), home.country)).catch(() => undefined)
     await new Promise((r) => setTimeout(r, 800))
 
-    // close the cookie banner so it doesn't cover the page we pin on
-    await page
-      .evaluate((words: string[]) => {
-        const els = Array.from(document.querySelectorAll<HTMLElement>('button, a, [role="button"], input[type="button"], input[type="submit"]'))
-        const hit = els.find((el) => {
-          const t = (el.innerText || (el as HTMLInputElement).value || '').trim().toLowerCase()
-          const r = el.getBoundingClientRect()
-          // never a real link (a footer 'Facebook' link once matched 'ok' and opened Facebook):
-          // only buttons, or links that go nowhere; short words like 'ok' must be the whole label
-          const href = el.tagName === 'A' ? (el.getAttribute('href') || '').trim() : ''
-          if (href && href !== '#' && !href.startsWith('javascript:')) return false
-          const word = (w: string) => (w.length <= 3 ? t === w : t === w || t.startsWith(w + ' ') || new RegExp('\\b' + w + '\\b').test(t))
-          return t.length > 0 && t.length < 30 && r.width > 0 && r.height > 0 && words.some(word)
-        })
-        hit?.click()
-      }, CONSENT_WORDS)
-      .catch(() => undefined)
+    // close the cookie banner so it doesn't cover the page we pin on. Consent apps often draw it 2 to 5 s
+    // after load, and some inside a shadow root (drsquatch.com: 'Your Privacy'), so look twice now and
+    // once more right before the screenshot
+    await closeConsent(page)
+    await new Promise((r) => setTimeout(r, 1800))
+    await closeConsent(page)
     await new Promise((r) => setTimeout(r, 700))
     // if a click still took us off the store, go back to the page we were asked to pin
     try {
@@ -105,6 +104,12 @@ export async function POST(request: NextRequest) {
           const big = r.width * r.height > vw * vh * 0.25
           const z = parseInt(st.zIndex || '0', 10)
           const isHeader = r.top <= 1 && r.height < 160
+          // a floating add-to-cart bar is the main button on some phones (gymshark.com): put it back where it
+          // sits in the page (under the size picker), so it shows on the full-page shot and pins go on it
+          if (/add to (cart|bag|basket)|buy now|ajouter au panier|in winkelwagen|in den warenkorb/i.test(el.innerText || '') && r.height < 160) {
+            el.style.setProperty('position', 'static', 'important')
+            continue
+          }
           void z
           // floating widgets (chat, promo bubbles) in the lower half; full-width sticky add-to-cart bars stay
           const floating = st.position === 'fixed' && !isHeader && r.top > vh * 0.45 && r.width < vw * 0.9
@@ -265,11 +270,11 @@ export async function POST(request: NextRequest) {
           const r = el.getBoundingClientRect()
           return Math.hypot(r.left - h1Box.left, r.top - h1Box.top)
         }
-        const addRe = /add to (cart|bag|basket)|select (a )?size|buy now|in den warenkorb|ajouter au panier|in winkelwagen|añadir/i
+        const addRe = /add to (cart|bag|basket|order)|select (a )?size|buy now|order now|pre-?order|subscri(be|ption)|in den warenkorb|ajouter au panier|in winkelwagen|añadir/i
         const forms = Array.from(document.querySelectorAll('form[action*="/cart/add"], form[class*="product-form" i], form[id*="product-form" i]'))
           .filter((f) => !f.closest(OTHER) && f.getBoundingClientRect().height > 20)
         const buttons = Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], a'))
-          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && b.getBoundingClientRect().width > 60)
+          .filter((b) => addRe.test(((b as HTMLElement).innerText || (b as HTMLInputElement).value || b.getAttribute('aria-label') || '').trim()) && !b.closest(OTHER) && !b.closest('header, nav, footer, [role="navigation"]') && b.getBoundingClientRect().width > 60)
         const anchor = (forms.length ? forms : buttons).sort((a, b) => near(a) - near(b))[0] || null
         // the buy box: the smallest block around the anchor that also holds the title, when that block stays a column
         let buybox: Element | null = anchor
@@ -281,6 +286,16 @@ export async function POST(request: NextRequest) {
               if (r.height < 2600 && r.width < window.innerWidth * 0.75) buybox = el
               break
             }
+            el = el.parentElement
+          }
+        }
+        // no buy button found (unusual label): the widest column around the title that stays a column
+        if (!buybox && h1) {
+          let el: Element | null = h1.parentElement
+          while (el && el !== document.body) {
+            const r = el.getBoundingClientRect()
+            if (r.width >= window.innerWidth * 0.75 || r.height >= 2600) break
+            buybox = el
             el = el.parentElement
           }
         }
@@ -346,7 +361,8 @@ export async function POST(request: NextRequest) {
         const imgs = Array.from(document.querySelectorAll('img, video'))
           .filter((el) => visible(el) && !el.closest(OTHER) && !(buybox && buybox.contains(el)))
           .map((el) => ({ el, r: el.getBoundingClientRect() }))
-          .filter(({ r }) => r.width >= 180 && r.height >= 180 && r.top + window.scrollY < 1600)
+          // level with the title: a full-width story image further down is not the gallery (drsquatch.com)
+          .filter(({ r }) => r.width >= 180 && r.height >= 180 && r.top + window.scrollY < (h1Box ? h1Box.top + window.scrollY + 600 : 1600))
           .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)
         if (imgs[0]) {
           let g: Element = imgs[0].el
@@ -370,6 +386,24 @@ export async function POST(request: NextRequest) {
           const bottom = Math.max(...row.map((r) => r.bottom))
           out.unshift({ id: 'a3', kind: 'MAIN size picker', zone: 'buybox', text: sizes.slice(0, 8).map(textOf).join(' '), box: boxOf({ left, top, width: right - left, height: bottom - top }) })
         }
+        // the buy box's own lines about delivery, shipping and returns: findings about those topics land on
+        // the line itself (even when it is empty or wrong, like 'Get it by: --'), not on the main button
+        // delivery-date apps often draw inside a shadow root (AfterShip on drsquatch.com): read the host's shadow text
+        const lineText = (el: HTMLElement) => (el.shadowRoot ? Array.from(el.shadowRoot.children).filter((c) => !/^(STYLE|SCRIPT|LINK)$/.test(c.tagName)).map((c) => (c as HTMLElement).innerText || '').join(' ').replace(/\s+/g, ' ').trim() : textOf(el))
+        const topicLine = (re: RegExp) =>
+          Array.from(scope.querySelectorAll<HTMLElement>('p, div, span, li, small, a, button, [class*="delivery" i], [class*="shipping" i], aftership-aedd, *:not(:defined)'))
+            .concat(Array.from(scope.querySelectorAll<HTMLElement>('*')).filter((el) => !!el.shadowRoot))
+            .filter((el) => visible(el) && el.getBoundingClientRect().height > 0 && el.children.length <= 4 && !el.closest(OTHER) && re.test(lineText(el)) && lineText(el).length <= 140)
+            .sort((a, b) => lineText(a).length - lineText(b).length)[0] || null
+        const lines: [string, string, RegExp][] = [
+          ['a4', 'MAIN delivery line', /get it by|arriv|delivered|delivery|order (in|within|before|by)|ships (today|in|by|within)|bezorg|levering|livraison|lieferung|entrega/i],
+          ['a5', 'MAIN shipping line', /shipping|verzending|versand|envío|livraison (offerte|gratuite)/i],
+          ['a6', 'MAIN returns line', /return|retour|rückgabe|devolu|exchange|échange/i],
+        ]
+        for (const [id, kind, re] of buybox ? lines : []) {
+          const el = topicLine(re)
+          if (el) out.unshift({ id, kind, zone: 'buybox', text: lineText(el).slice(0, 60), box: boxOf(el.getBoundingClientRect()) })
+        }
         const rank = { buybox: 0, page: 1, 'other-product': 2 } as const
         const kept = out.map((c, i) => ({ c, i })).sort((a, b) => rank[a.c.zone] - rank[b.c.zone] || a.i - b.i).slice(0, maxN).map((x) => x.c)
         return { candidates: kept, height: Math.min(maxH, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)) }
@@ -378,6 +412,7 @@ export async function POST(request: NextRequest) {
       MAX_ELEMENTS,
     )
 
+    await closeConsent(page)
     await toTop(page)
     if (withDebugEarly) debug.push(`before shot: ${JSON.stringify(await page.evaluate(() => ({ y: window.scrollY, se: document.scrollingElement?.tagName, seTop: document.scrollingElement?.scrollTop, html: getComputedStyle(document.documentElement).overflowY, body: getComputedStyle(document.body).overflowY, active: (document.activeElement as HTMLElement | null)?.tagName + '.' + String((document.activeElement as HTMLElement | null)?.className || '').slice(0, 40), firstTop: Math.round(document.querySelector('header, [class*="header" i]')?.getBoundingClientRect().top ?? -1), mainTop: Math.round(document.querySelector('main')?.getBoundingClientRect().top ?? -1), chain: (() => { const out: string[] = []; let el: Element | null = document.querySelector('main'); while (el) { const st = getComputedStyle(el); if (el.scrollTop || st.transform !== 'none' || st.position !== 'static' || st.overflowY !== 'visible') out.push(`${el.tagName}.${String(el.className).slice(0, 30)} st${el.scrollTop} ${st.position} ${st.overflowY} ${st.transform.slice(0, 40)}`); el = el.parentElement } return out })(), vv: [window.visualViewport?.offsetTop, window.visualViewport?.pageTop, window.visualViewport?.scale], scrolled: Array.from(document.querySelectorAll('*')).filter((e) => e.scrollTop > 50).map((e) => `${e.tagName}.${String(e.className).slice(0, 30)}#${e.id} ${e.scrollTop}/${e.scrollHeight}`).slice(0, 5) })).catch((e) => String(e)))}`)
     const screenshot = tall
@@ -541,6 +576,7 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
     'A finding about the add-to-cart button, the buy button, price, variants, returns, shipping, guarantees or anything "near the buy button" is about the MAIN product: pick a "buybox" element, and the element marked "MAIN add-to-cart button" when the finding is about the button or what sits near it, whatever text that button shows (it may read "Select a size"). ' +
     'Never pick an "other-product" element unless the finding is about recommendations, cross-sells or product cards. ' +
     'Named areas come first when they fit: a finding about the price, VAT, discounts or price per unit goes on "MAIN price", never on the title; ' +
+    'a finding about delivery time or date goes on "MAIN delivery line", about shipping costs on "MAIN shipping line", about returns on "MAIN returns line", when that line exists, even if it is empty or says too little; the main button only when no such line exists; ' +
     'a finding about photos, angles, close-ups, packshots, image proportions or a product video (page area Gallery) goes on "MAIN gallery"; ' +
     'a finding about sizes, fit advice, a size guide or sold-out sizes goes on "MAIN size picker" (or the size guide link when the finding is only about that link). ' +
     'Each finding has a page area from the checklist: stay inside it (Header, Footer, Gallery, Buy box...). ' +
@@ -614,4 +650,42 @@ async function matchFindings(findings: Finding[], candidates: Candidate[], scree
     debug.push(`ai error: ${e instanceof Error ? e.message : String(e)}`)
     return []
   }
+}
+
+
+/** Accept or hide the cookie / privacy banner: buttons in the page and in open shadow roots; then any
+ *  fixed or absolute box that talks about cookies or privacy and still shows (never the page itself). */
+async function closeConsent(page: Page) {
+  await page
+    .evaluate((words: string[]) => {
+      const roots: (Document | ShadowRoot)[] = [document]
+      for (const el of Array.from(document.querySelectorAll('*'))) if ((el as Element).shadowRoot) roots.push((el as Element).shadowRoot as ShadowRoot)
+      const word = (t: string, w: string) => (w.length <= 3 ? t === w : t === w || t.startsWith(w + ' ') || new RegExp('\\b' + w + '\\b').test(t))
+      for (const root of roots) {
+        const els = Array.from(root.querySelectorAll<HTMLElement>('button, a, [role="button"], input[type="button"], input[type="submit"]'))
+        const hit = els.find((el) => {
+          const t = (el.innerText || (el as HTMLInputElement).value || '').trim().toLowerCase()
+          const r = el.getBoundingClientRect()
+          const href = el.tagName === 'A' ? (el.getAttribute('href') || '').trim() : ''
+          if (href && href !== '#' && !href.startsWith('javascript:')) return false
+          return t.length > 0 && t.length < 30 && r.width > 0 && r.height > 0 && words.some((w) => word(t, w))
+        })
+        if (hit) {
+          try { hit.click() } catch {}
+        }
+      }
+      const KNOWN = '#onetrust-consent-sdk,#didomi-host,#usercentrics-root,#CybotCookiebotDialog,#lanyard_root,transcend-consent-manager,#truste-consent-track,.osano-cm-window,#termly-code-snippet-support,[id^="sp_message_container"],#iubenda-cs-banner,.cc-window,#cookiescript_injected,#axeptio_overlay,#tarteaucitronRoot,[class*="shopify-pc__banner" i]'
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>(KNOWN))) el.style.setProperty('display', 'none', 'important')
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+        const st = getComputedStyle(el)
+        if (st.position !== 'fixed') continue
+        const r = el.getBoundingClientRect()
+        if (r.width * r.height < 2000 || r.width * r.height > vw * vh * 0.9) continue
+        const t = (el.innerText || el.shadowRoot?.textContent || '').slice(0, 600)
+        if (/cookie|privacy|consent|tracking technolog|confidentialit|traceur/i.test(t) && el !== document.body) el.style.setProperty('display', 'none', 'important')
+      }
+    }, CONSENT_WORDS)
+    .catch(() => undefined)
 }

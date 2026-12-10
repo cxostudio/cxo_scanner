@@ -2,7 +2,7 @@
 
 Airtable id: `recouiE072opsajby`  
 Scanner status: Live  
-Free scan: no
+Free scan: yes
 
 ## Accuracy (lab)
 
