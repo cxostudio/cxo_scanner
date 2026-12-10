@@ -1433,7 +1433,10 @@ async function readGallery(page: Page, sheetToo = false): Promise<{ tile?: Tile;
         Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"]')).find((b) => {
           const t = ((b as HTMLElement).innerText || (b as HTMLInputElement).value || '').trim()
           const r = b.getBoundingClientRect()
-          return r.width > 80 && r.top + window.scrollY < 1800 && /add to (cart|bag|basket)|ajouter|in winkelwagen|in den warenkorb|buy now|acheter|añadir/i.test(t) && !b.closest('header, footer, nav, dialog, [class*="drawer" i]')
+          // also the buttons a shopper sees before adding: "Select a size" until a size is picked (allbirds.com),
+          // "Subscribe – $37" when subscription is the default (graza.co); a price keeps out newsletter buttons
+          const buy = /add to (cart|bag|basket)|ajouter|in winkelwagen|in den warenkorb|buy now|acheter|añadir|select (a )?size|choose (a )?(size|option)|kies (een )?maat/i.test(t) || /^subscribe\b.*\d/i.test(t)
+          return r.width > 80 && r.top + window.scrollY < 1800 && buy && !b.closest('header, footer, nav, dialog, [class*="drawer" i]')
         })
       if (!form) return null
       const big = (img: HTMLImageElement) => {
@@ -1466,6 +1469,13 @@ async function readGallery(page: Page, sheetToo = false): Promise<{ tile?: Tile;
         if (imgs.length >= 2) break
       }
       if (!section || imgs.length < 2) return null
+      // the gallery is never in the buy box's own column: promo banners and badges there are not
+      // gallery images (a "Win a Rolex" banner made icon-amsterdam.com fail on shape). Kept only when
+      // 2+ images remain, for themes that stack the gallery and the buy box in one column.
+      let column: Element | null = form
+      while (column && column.parentElement !== section) column = column.parentElement
+      const beside = column ? imgs.filter((i) => !column!.contains(i)) : imgs
+      if (beside.length >= 2) imgs = beside
       const key = (src: string) =>
         (src.split('?')[0].split('/').pop() || src)
           .replace(/_(\d+x\d*|\d*x\d+|pico|icon|thumb|small|compact|medium|large|grande|original|master)(?=\.)/i, '')
@@ -1481,6 +1491,7 @@ async function readGallery(page: Page, sheetToo = false): Promise<{ tile?: Tile;
       // the frame each image is shown in, as the shopper sees it (themes crop to one shape): the
       // largest rendered copy of each image, so thumbnails do not stand in for the main slides
       const frames = new Map<string, number>()
+      const widths = new Map<string, number>()
       for (const img of imgs) {
         if (hiddenUpTo(img, section)) continue
         const src = best(img)
@@ -1488,8 +1499,11 @@ async function readGallery(page: Page, sheetToo = false): Promise<{ tile?: Tile;
         const k = key(src)
         const r = img.getBoundingClientRect()
         if (r.width >= 120 && r.height >= 60) {
-          const prev = frames.get(k)
-          if (prev === undefined || r.width > 0) frames.set(k, r.width / r.height)
+          const prev = widths.get(k)
+          if (prev === undefined || r.width > prev) {
+            widths.set(k, r.width)
+            frames.set(k, r.width / r.height)
+          }
         }
         if (seen.has(k)) continue
         seen.add(k)
