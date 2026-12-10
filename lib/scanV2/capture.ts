@@ -669,7 +669,9 @@ export async function cleanPage(page: Page, opts: { unroll?: boolean } = {}) {
 
 /**
  * Mobile: is search one tap away in the header bar (icon, button or field), without opening the menu?
- * null when no header bar is found, so the model decides.
+ * true: a search control is in the header. false: every icon in the header is named (menu, cart, account,
+ * wishlist, logo, country) and none is search. null: no header bar, or an icon in it that nothing names (a bare
+ * icon button may well be search): the model decides from the screenshot. Static only: nothing is clicked.
  */
 async function measureHeaderSearch(page: Page): Promise<boolean | null> {
   await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {})
@@ -685,15 +687,83 @@ async function measureHeaderSearch(page: Page): Promise<boolean | null> {
     if (!bar) return null
     // some headers report a tiny box (sticky wrappers): look at least 140px down, never past 220px
     const top = Math.min(220, Math.max(140, ...bars.map((b) => b.getBoundingClientRect().bottom + 10)))
-    const SEARCH = /search|zoek|recherch|suche|buscar|cerca/i
-    return Array.from(document.querySelectorAll('a, button, input, [role="button"], summary, details-modal, predictive-search')).some((el) => {
+    const SEARCH = /search|zoek|recherch|suche|buscar|busca|cerca|szukaj|sök|søg|hledat|pesquis/i
+    // the other icons a mobile header holds; an icon named by none of these (nor search) leaves the answer open
+    const KNOWN = /menu|hamburger|burger|navigation|nav-toggle|cart|bag|basket|panier|winkel|warenkorb|carrito|carrello|account|log ?in|sign ?in|profile|user|customer|konto|compte|wishlist|favou?rite|heart|saved|logo|home|country|currency|language|locale|lang|region|close|notif|bell|chat|help|support/i
+    const query = (sel: string) => { try { return document.querySelector(sel) } catch { return null } }
+    const name = (el: Element) => {
+      const svg = el.matches('svg') ? el : el.querySelector('svg')
+      const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+      return [
+        el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('href'), el.getAttribute('class'), el.getAttribute('id'),
+        el.getAttribute('placeholder'), el.getAttribute('type'), el.getAttribute('name'), el.tagName,
+        svg?.getAttribute('class'), svg?.getAttribute('aria-label'), svg?.querySelector('title')?.textContent,
+        el.querySelector('use')?.getAttribute('href') || el.querySelector('use')?.getAttribute('xlink:href'),
+        el.querySelector('img')?.getAttribute('alt'), el.querySelector('img')?.getAttribute('src'),
+        ...ids.map((id) => document.getElementById(id)?.textContent),
+        (el as HTMLElement).innerText,
+      ].filter(Boolean).join(' ')
+    }
+    // a button that opens a search drawer or modal: the element it points to holds a search field. Not a
+    // control already named something else, and not a country/language picker: those filter their list with a
+    // search field too (doreandrose.com's country toggle)
+    const PICKER = /country|countries|locali[sz]ation|locale|currency|language|lang-|region|menu|cart/i
+    const opensSearch = (el: Element) => {
+      if (KNOWN.test(name(el))) return false
+      const refs = ['aria-controls', 'data-target', 'data-drawer', 'data-open', 'data-modal', 'data-toggle-target', 'data-bs-target'].map((a) => el.getAttribute(a)).filter(Boolean) as string[]
+      const href = el.getAttribute('href')
+      if (href && /^#[\w-]+$/.test(href)) refs.push(href)
+      return refs.some((ref) => {
+        const t = document.getElementById(ref.replace(/^#/, '')) || (/^[#.][\w-]+$/.test(ref) ? query(ref) : null)
+        return !!t && !PICKER.test(`${t.id} ${t.getAttribute('class') || ''}`) && (SEARCH.test(`${t.id} ${t.getAttribute('class') || ''} ${t.tagName}`) || !!t.querySelector('input[type="search"], input[name="q"], form[action*="/search"]'))
+      })
+    }
+    // a magnifier drawn as one circle and one short diagonal stroke leaving its edge (Feather, Lucide and alike).
+    // Stricter than "circle + path": a user icon is a circle and a path too, but its path is not a short diagonal.
+    const magnifier = (el: Element) => {
+      const svg = el.querySelector('svg')
+      if (!svg) return false
+      const circles = svg.querySelectorAll('circle')
+      const strokes = svg.querySelectorAll('line, path, polyline')
+      if (circles.length !== 1 || strokes.length !== 1 || svg.querySelectorAll('*').length > 4) return false
+      const c = circles[0]
+      const cx = +(c.getAttribute('cx') || 0), cy = +(c.getAttribute('cy') || 0), r = +(c.getAttribute('r') || 0)
+      if (!(r > 0)) return false
+      const st = strokes[0]
+      let pts: number[] = []
+      if (st.tagName.toLowerCase() === 'line') pts = ['x1', 'y1', 'x2', 'y2'].map((a) => +(st.getAttribute(a) || 0))
+      else {
+        const d = (st.getAttribute('d') || st.getAttribute('points') || '').trim()
+        const nums = (d.match(/-?\d*\.?\d+/g) || []).map(Number)
+        const letters = d.replace(/[^a-zA-Z]/g, '')
+        if (nums.length !== 4 || !/^[Mm]?[Ll]?$/.test(letters)) return false
+        // after a first "m" (or an "l"), the second point is relative to the first
+        const rel = letters === 'm' || letters.endsWith('l')
+        pts = [nums[0], nums[1], rel ? nums[0] + nums[2] : nums[2], rel ? nums[1] + nums[3] : nums[3]]
+      }
+      const [x1, y1, x2, y2] = pts
+      const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1)
+      if (dx < r * 0.2 || dy < r * 0.2 || dx / dy < 0.5 || dx / dy > 2) return false
+      const d1 = Math.hypot(x1 - cx, y1 - cy), d2 = Math.hypot(x2 - cx, y2 - cy)
+      const near = Math.min(d1, d2), far = Math.max(d1, d2)
+      return near >= r * 0.8 && near <= r * 1.6 && far > near
+    }
+    const controls = Array.from(document.querySelectorAll('a, button, input, [role="button"], summary, details-modal, predictive-search, search-drawer, search-modal, search-form')).filter((el) => {
       const r = el.getBoundingClientRect()
       const s = getComputedStyle(el)
       if (!(r.width > 8 && r.height > 8 && r.top >= 0 && r.top < top && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.1)) return false
-      if (el.closest('[aria-modal="true"], dialog, [class*="drawer" i]:not(header *)')) return false
-      const meta = [el.getAttribute('aria-label'), el.getAttribute('href'), el.getAttribute('class'), el.getAttribute('id'), el.getAttribute('placeholder'), el.getAttribute('type'), el.getAttribute('name'), el.tagName, el.querySelector('svg')?.getAttribute('class'), el.querySelector('use')?.getAttribute('href'), (el as HTMLElement).innerText].join(' ')
-      return SEARCH.test(meta) || (el as HTMLInputElement).type === 'search'
+      return !el.closest('[aria-modal="true"], dialog, [class*="drawer" i]:not(header *)')
     })
+    if (controls.some((el) => SEARCH.test(name(el)) || (el as HTMLInputElement).type === 'search' || opensSearch(el) || magnifier(el))) return true
+    // no search found: a "no" only when every icon in the header is accounted for
+    const unnamed = controls.some((el) => {
+      if (!el.querySelector('svg, img, i, span:empty') && !(el as HTMLElement).matches('[class*="icon" i]')) return false
+      // a text link ("Support", "Shop gifts") is not an icon; a cart count ("0") is
+      if (((el as HTMLElement).innerText || '').trim().length > 3) return false
+      if (el.getAttribute('href') === '/' || /^https?:\/\/[^/]+\/?$/.test(el.getAttribute('href') || '')) return false
+      return !KNOWN.test(name(el))
+    })
+    return unnamed ? null : false
   })
 }
 
@@ -849,6 +919,98 @@ async function scrollForLazyContent(page: Page) {
   await new Promise((r) => setTimeout(r, 700))
 }
 
+/** The footer's images, loaded before the screenshots. Payment logos and badges are often lazy images on the
+ *  page's last row: a short stop at the bottom does not always load them (esteden.be false fails), and a
+ *  consent bar that appears on scroll can cover that row. Stops at the true bottom, makes the footer images load,
+ *  waits for them (4 s at most), clears banners again and goes back to the top. */
+async function settleFooter(page: Page): Promise<{ images: number; loaded: number } | null> {
+  const res = await page
+    .evaluate(async () => {
+      const bottom = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
+      // the true bottom: pages grow while they load, so follow it a few times (no 12,000 px cap here)
+      for (let i = 0, last = -1; i < 4 && bottom() !== last; i++) {
+        last = bottom()
+        window.scrollTo({ top: last, left: 0, behavior: 'instant' as ScrollBehavior })
+        await new Promise((r) => setTimeout(r, 250))
+      }
+      const half = bottom() / 2
+      const footers = Array.from(document.querySelectorAll<HTMLElement>('footer, [role="contentinfo"], #shopify-section-footer, [class*="footer" i], [id*="footer" i]')).filter(
+        (f) => f.getBoundingClientRect().bottom + window.scrollY > half,
+      )
+      const imgs = Array.from(new Set(footers.flatMap((f) => Array.from(f.querySelectorAll('img')))))
+      const placeholder = (s: string | null) => !s || s.startsWith('data:') || /placeholder|blank\.gif|spacer/i.test(s)
+      for (const img of imgs) {
+        if (img.loading === 'lazy') img.loading = 'eager'
+        // themes with a JS lazy loader (lazysizes and alike) keep the real address in data-src
+        const ds = img.getAttribute('data-src')
+        const dss = img.getAttribute('data-srcset')
+        if (ds && placeholder(img.getAttribute('src'))) img.setAttribute('src', ds)
+        if (dss && !img.getAttribute('srcset')) img.setAttribute('srcset', dss)
+      }
+      // an image not loaded yet can be 0x0 (no width/height set): those are the very ones to wait for, so
+      // "shown" means laid out (not display: none anywhere up the tree) and not hidden, whatever its size
+      const shown = imgs.filter((i) => i.getClientRects().length > 0 && getComputedStyle(i).visibility !== 'hidden')
+      const done = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0
+      const start = Date.now()
+      // broken images (404) never finish: the time limit ends the wait
+      while (Date.now() - start < 4000 && !shown.every(done)) await new Promise((r) => setTimeout(r, 150))
+      await Promise.race([Promise.all(shown.filter(done).map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 800))])
+      return { images: shown.length, loaded: shown.filter(done).length }
+    })
+    .catch(() => null)
+  // a consent bar that appeared on the way down sits on the footer's last row
+  await cleanPage(page)
+  await toTop(page)
+  return res
+}
+
+/** Delivery date apps fill their line in a second or two after load ("Order in: -, Get it by: ---" on
+ *  drsquatch.com): screenshots taken before show only dashes, read as "no delivery date". When such a line is on
+ *  the page, wait for its date (3 s at most). null = no delivery line with a placeholder: no wait at all. */
+export async function settleDeliveryDates(page: Page): Promise<{ state: 'filled' | 'empty'; text: string } | null> {
+  const read = () =>
+    page
+      .evaluate(() => {
+        // a delivery label, then what follows it on the line
+        const LABEL = /(get it by|arrives?(?: by| on)?|delivery(?: by| date)?|estimated delivery|order (?:in|within)|ships? (?:by|on)|receive it by|livraison(?: estimée)?|bezorgd(?: op)?|lieferung)\s*:?\s*(.*)$/i
+        // a placeholder: only dashes, dots or underscores (at least one), or "loading". Never just nothing: a
+        // heading such as "Shipping & Delivery" ends on its label and is not an empty widget
+        const EMPTY = /^[\s:]*[-–—_.·]+[\s\-–—_.·]*$|^loading\.*$/i
+        const out: { text: string; empty: boolean }[] = []
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+          if (el.children.length > 6) continue
+          const t = (el.innerText || '').replace(/\s+/g, ' ').trim()
+          if (t.length < 6 || t.length > 120 || !/get it by|arriv|deliver|order (in|within)|ships? (by|on)|receive it|livraison|bezorg|lieferung/i.test(t)) continue
+          // the smallest element holding the line, not every wrapper around it
+          if (Array.from(el.children).some((c) => ((c as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim() === t)) continue
+          const r = el.getBoundingClientRect()
+          if (r.width === 0 || r.height === 0 || getComputedStyle(el).visibility === 'hidden') continue
+          // "Order in: -, Get it by: ---": check each part on its own
+          const parts = t.split(/[,|•]/)
+          let labelled = false
+          let empty = false
+          for (const part of parts) {
+            const m = part.match(LABEL)
+            if (!m) continue
+            labelled = true
+            if (EMPTY.test(m[2].trim())) empty = true
+          }
+          if (labelled) out.push({ text: t, empty })
+        }
+        return out
+      })
+      .catch(() => [] as { text: string; empty: boolean }[])
+  let lines = await read()
+  if (!lines.some((l) => l.empty)) return null
+  const start = Date.now()
+  while (Date.now() - start < 3000 && lines.some((l) => l.empty)) {
+    await new Promise((r) => setTimeout(r, 200))
+    lines = await read()
+  }
+  const still = lines.find((l) => l.empty)
+  return still ? { state: 'empty', text: still.text } : { state: 'filled', text: (lines[0]?.text || '').slice(0, 120) }
+}
+
 function pageHeight(page: Page) {
   return page
     .evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, document.scrollingElement?.scrollHeight || 0))
@@ -944,13 +1106,24 @@ async function tiles(page: Page, prefix: string, w: number, vh: number, max: num
   // each tile is shot on screen, scrolled there like a shopper: a clip "beyond the viewport" comes
   // back blank below the first screen on themes that only paint what's visible (brooklinen.com)
   const onScreen = (await page.viewport())?.height === vh
+  const y = Math.max(0, h - vh)
+  // the shot of the page's last screen (the footer): arrive, give a consent bar that only shows up once the
+  // page reaches its bottom time to appear, hide it, then shoot. Earlier clean-ups ran before it existed and it
+  // covers the footer's last row (payment logos, policy links).
+  const bottomShot = async () => {
+    await scrollToY(page, y)
+    await new Promise((r) => setTimeout(r, 400))
+    await cleanPage(page, { unroll: false })
+    return shotAt(page, y, JPEG_QUALITY)
+  }
   if (onScreen) await freezeScroll(page, true)
   for (let i = 0; i < n; i++) {
     const height = Math.min(vh, Math.max(1, h - i * vh))
     let b64: string | null = null
     if (onScreen) {
       // only when the page stayed there for the shot; a locked page falls back to the clip below
-      b64 = await shotAt(page, Math.min(i * vh, Math.max(0, h - vh)), JPEG_QUALITY)
+      const ty = Math.min(i * vh, y)
+      b64 = ty >= y && h > vh ? await bottomShot() : await shotAt(page, ty, JPEG_QUALITY)
     }
     if (!b64) {
       if (onScreen) { await scrollToY(page, 0); }
@@ -960,14 +1133,19 @@ async function tiles(page: Page, prefix: string, w: number, vh: number, max: num
     }
     if (b64) out.push({ label: `${prefix} screenshot ${i + 1} (${i * vh}-${i * vh + height}px from top)`, dataUrl: `data:image/jpeg;base64,${b64}` })
   }
+  // the footer, when the tiles stopped before it: shot on screen, scrolled there like a shopper. A clip
+  // beyond the viewport, taken from the top, comes back with lazy and visible-only content blank
+  // (esteden.be: the map above the footer). The clip stays as the fallback for a page that won't stay put.
+  const needFooter = h > n * vh
+  let footerB64 = needFooter && onScreen ? await bottomShot() : null
   if (onScreen) { await freezeScroll(page, false); await toTop(page) }
-  // the footer, when the tiles stopped before it
-  if (h > n * vh) {
-    const y = Math.max(0, h - vh)
-    const b64 = await page
-      .screenshot({ type: 'jpeg', quality: JPEG_QUALITY, encoding: 'base64', clip: { x: 0, y, width: w, height: h - y }, captureBeyondViewport: true })
-      .catch(() => null)
-    if (b64) out.push({ label: `${prefix} screenshot of the page bottom / footer`, dataUrl: `data:image/jpeg;base64,${b64}` })
+  if (needFooter) {
+    if (!footerB64) {
+      footerB64 = (await page
+        .screenshot({ type: 'jpeg', quality: JPEG_QUALITY, encoding: 'base64', clip: { x: 0, y, width: w, height: h - y }, captureBeyondViewport: true })
+        .catch(() => null)) as string | null
+    }
+    if (footerB64) out.push({ label: `${prefix} screenshot of the page bottom / footer`, dataUrl: `data:image/jpeg;base64,${footerB64}` })
   }
   return out
 }
@@ -1012,7 +1190,72 @@ function readFacts(page: Page) {
           .slice(0, 60)
       : []
     const footer = document.querySelector('footer, [role="contentinfo"]') || Array.from(document.querySelectorAll('[class*="footer" i], [id*="footer" i]')).pop() || null
-    const ld = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+    // payment logos in the footer, read from the page code: evidence that does not depend on the footer
+    // screenshot coming out right. Only small visible images/icons, named by alt, file, label or <title>.
+    const footerPaymentLogos = (() => {
+      const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
+      const footers = Array.from(document.querySelectorAll<HTMLElement>('footer, [role="contentinfo"], #shopify-section-footer, [class*="footer" i], [id*="footer" i]')).filter(
+        (f) => f.getBoundingClientRect().bottom + window.scrollY > docH / 2,
+      )
+      const word = (s: string) => new RegExp(`(^|[^a-z])(${s})([^a-z]|$)`)
+      const PAY: [string, RegExp][] = [
+        ['visa', word('visa')],
+        ['mastercard', word('master[ _-]?card|master|mc')],
+        ['maestro', word('maestro')],
+        ['amex', word('amex|american[ _-]?express')],
+        ['paypal', word('pay[ _-]?pal')],
+        ['apple pay', word('apple[ _-]?pay')],
+        ['google pay', word('google[ _-]?pay|gpay')],
+        ['shop pay', word('shop[ _-]?pay|shopify[ _-]?pay')],
+        ['bancontact', word('bancontact')],
+        ['ideal', word('ideal')],
+        ['klarna', word('klarna')],
+        ['sofort', word('sofort')],
+        ['giropay', word('giropay')],
+        ['twint', word('twint')],
+        ['cartes bancaires', word('cartes?[ _-]?bancaires')],
+        ['sepa', word('sepa')],
+        ['afterpay', word('afterpay|clearpay')],
+        ['affirm', word('affirm')],
+        ['unionpay', word('union[ _-]?pay')],
+        ['discover', word('discover')],
+        ['diners club', word('diners([ _-]?club)?')],
+        ['jcb', word('jcb')],
+        ['venmo', word('venmo')],
+        ['alipay', word('alipay')],
+        ['bizum', word('bizum')],
+        ['blik', word('blik')],
+        ['przelewy24', word('przelewy24|p24')],
+        ['multibanco', word('multibanco')],
+        ['mb way', word('mb[ _-]?way')],
+      ]
+      const found = new Set<string>()
+      const els = new Set(footers.flatMap((f) => Array.from(f.querySelectorAll<Element>('img, svg, [role="img"]'))))
+      for (const el of Array.from(els)) {
+        const r = el.getBoundingClientRect()
+        // a logo is small; a big footer picture whose alt says "discover our..." is not one
+        if (r.width <= 0 || r.height <= 0 || r.width > 140 || r.height > 90) continue
+        const st = getComputedStyle(el)
+        if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') continue
+        const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+        const name = [
+          el.getAttribute('alt'),
+          el.getAttribute('aria-label'),
+          el.getAttribute('title'),
+          (el.getAttribute('src') || '').split('?')[0].split('/').pop(),
+          el.querySelector('title')?.textContent,
+          el.querySelector('use')?.getAttribute('href') || el.querySelector('use')?.getAttribute('xlink:href'),
+          ...ids.map((id) => document.getElementById(id)?.textContent),
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+        if (!name) continue
+        for (const [label, re] of PAY) if (re.test(name)) found.add(label)
+      }
+      return Array.from(found)
+    })()
+    const ld =Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
       .flatMap((s) => {
         try {
           const j = JSON.parse(s.textContent || '')
@@ -1095,6 +1338,10 @@ function readFacts(page: Page) {
             inputs: Array.from(footer.querySelectorAll('input')).map((i) => `${i.type}:${i.placeholder || i.name}`),
           }
         : null,
+      // payment method logos shown in the footer (from their alt text, file name or label). Only when some are
+      // found: positive evidence only. Logos outside a "footer" element or named only by their wrapper
+      // (chubbiesshorts.com) are missed, and an empty list must not outvote the footer screenshot.
+      ...(footerPaymentLogos.length ? { footerPaymentLogos } : {}),
       backToTopControl: !!Array.from(document.querySelectorAll('a, button')).find(
         (e) => /back to top|scroll to top|naar boven|terug naar boven|haut de page|retour en haut|volver arriba|nach oben/i.test(`${(e as HTMLElement).innerText} ${e.getAttribute('aria-label') || ''} ${e.getAttribute('class') || ''}`) || /^#(top|page-top|pagetop|back-to-top|scroll-top)$/i.test(e.getAttribute('href') || ''),
       ),
@@ -2823,6 +3070,8 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         await cleanPage(mobile)
         await scrollForLazyContent(mobile)
         await cleanPage(mobile)
+        const mobileFooter = await settleFooter(mobile)
+        const mobileDelivery = detectPageTypeFromUrl(finalUrl) === 'product' ? await settleDeliveryDates(mobile) : null
         mobileFacts = await mobile
           .evaluate(async () => {
             // body text size: median font size of visible paragraphs and list items
@@ -2843,6 +3092,8 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
             }
           })
           .catch(() => ({}))
+        mobileFacts.footerImages = mobileFooter
+        if (mobileDelivery) mobileFacts.deliveryDate = mobileDelivery
         mobileFacts.layoutShift = typeof layoutShift === 'number' ? Math.round(layoutShift * 1000) / 1000 : null
         // tap targets, header behaviour, logo: free scans too (tap targets is a free-scan checkpoint, ~2-3 s on the phone side)
         mobileFacts.probes = await mobileProbes(mobile).catch(() => null)
@@ -2897,6 +3148,11 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
     await scrollForLazyContent(desktop)
     await cleanPage(desktop)
     mark('d.scroll')
+    let footerSettle = await settleFooter(desktop)
+    mark('d.footer')
+    // delivery date apps on product pages: wait for the date before the screenshots (no wait when there is none)
+    const deliveryDate = detectPageTypeFromUrl(finalUrl) === 'product' ? await settleDeliveryDates(desktop) : null
+    mark('d.delivery')
     let facts: Record<string, unknown> = {}
     let text = ''
     let hiddenText = ''
@@ -2915,6 +3171,7 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         await cleanPage(desktop)
         await scrollForLazyContent(desktop)
         await cleanPage(desktop)
+        footerSettle = await settleFooter(desktop)
       }
       facts = await readFacts(desktop).catch((e) => {
         console.warn('[scanV2] facts failed', String(e).slice(0, 200))
@@ -2922,6 +3179,9 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
       })
       Object.assign(facts, await readGridAndNav(desktop).catch(() => ({})))
       if (motion) facts.heroMotion = motion
+      // how many footer images loaded before the shots: explains a later footer miss without screenshots
+      facts.footerImages = footerSettle
+      if (deliveryDate) facts.deliveryDate = deliveryDate
       text = await desktop.evaluate(() => (document.body.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n')).catch(() => '')
       hiddenText = await readHiddenText(desktop)
       mark('d.facts')

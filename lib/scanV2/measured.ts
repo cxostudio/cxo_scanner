@@ -636,3 +636,20 @@ export const MEASURED: Record<string, Measure> = {
     return null
   },
 }
+
+/** "Does the page say when the order will arrive?" (date, and with carrier and cost). */
+const ARRIVAL_DATE = ['recdjjHNmb8MYKOm3', 'rec1P19dSzhUvS4hp']
+
+/** A delivery date app still showing its placeholder ("Order in: -, Get it by: ---") when the page was captured,
+ *  after waiting for it: a "fail" there is the empty widget, not a missing date. It becomes "couldn't check", never
+ *  a fail. A pass stays: the model may have found the timing elsewhere ("Orders ship in 1-2 business days").
+ *  Runs after the model (index.ts), unlike MEASURED: a measured answer replaces the model's, and an empty
+ *  widget with the timing written elsewhere on the page must still be able to pass. */
+export function applyUnfilledDelivery(byId: Map<string, { answer: string; evidence: string; by?: 'Seen in' | 'Code check' | 'Measured' }>, ev: Pick<Evidence, 'facts' | 'mobileFacts'>) {
+  const dates = [ev.facts, ev.mobileFacts].map((f) => (f as { deliveryDate?: { state: string; text: string } } | undefined)?.deliveryDate)
+  const empty = dates.find((d) => d?.state === 'empty')
+  if (!empty) return
+  for (const id of ARRIVAL_DATE)
+    if (byId.get(id)?.answer === 'fail')
+      byId.set(id, { answer: 'unknown', evidence: `The delivery date widget was still empty ("${empty.text.slice(0, 60)}") when the page was captured, so the delivery date could not be checked.`, by: 'Code check' })
+}
