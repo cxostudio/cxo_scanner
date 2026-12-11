@@ -1255,7 +1255,63 @@ function readFacts(page: Page) {
       language: document.documentElement.lang,
       h1: Array.from(document.querySelectorAll('h1')).filter(vis).map((h) => (h as HTMLElement).innerText.trim()).slice(0, 3),
       header: { found: !!header, controls: headerControls },
-      breadcrumb: (document.querySelector('nav[aria-label*="breadcrumb" i], [class*="breadcrumb" i], [itemtype*="BreadcrumbList"]') as HTMLElement | null)?.innerText?.trim().replace(/\s+/g, ' ').slice(0, 150) || null,
+      breadcrumb:
+        (document.querySelector('nav[aria-label*="breadcrumb" i], [class*="breadcrumb" i], [itemtype*="BreadcrumbList"]') as HTMLElement | null)?.innerText?.trim().replace(/\s+/g, ' ').slice(0, 150) ||
+        // a plain link trail without breadcrumb markup: a "Home" link to the front page, a separator, then the page
+        // ("Home / Shop All" on livemomentous.com, class "collection-hero__breadcrump"). Pages without one stay null.
+        (() => {
+          // never throws: an error here would empty every measured fact of the page (readFacts' catch)
+          try {
+          for (const a of Array.from(document.querySelectorAll('a'))) {
+            const home = (a.textContent || '').trim()
+            if (!/^(home|homepage|accueil|startseite|start|inicio|home ?page|hjem|hem|koti|inizio)$/i.test(home) || a.closest('footer, header, nav:not([aria-label*="breadcrumb" i]), [class*="menu" i]')) continue
+            let url: URL
+            try { url = new URL(a.href, location.href) } catch { continue }
+            if (url.hostname.replace(/^www\./, '') !== location.hostname.replace(/^www\./, '') || !/^\/([a-z]{2}(-[a-z]{2})?\/?)?$/i.test(url.pathname)) continue
+            const r = a.getBoundingClientRect()
+            if (!r.width || !r.height) continue
+            const t = (a.parentElement?.innerText || '').trim().replace(/\s+/g, ' ')
+            if (t.length <= 150 && new RegExp(`^${home}\\s*[/>›»|·→-]\\s*\\S`, 'i').test(t)) return t
+          }
+          } catch {}
+          return null
+        })(),
+      // a bar at the very top that rotates its messages (a slider): a screenshot catches one message at a time,
+      // so the others are listed here (martinecosmetics.com). Only when it rotates: a static bar is in the screenshot.
+      rotatingAnnouncementBar: (() => {
+        // never throws: an error here would empty every measured fact of the page (readFacts' catch)
+        try {
+        const clean = (s?: string | null) => (s || '').replace(/\s+/g, ' ').trim()
+        const strips = Array.from(document.querySelectorAll('body *')).filter((e) => {
+          const r = e.getBoundingClientRect()
+          const y = r.top + window.scrollY
+          return y >= -2 && y < 10 && r.height > 15 && r.height < 70 && r.width > window.innerWidth * 0.8 && !e.closest('header nav, [class*="menu" i]')
+        })
+        for (const strip of strips.sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)) {
+          const box = strip.getBoundingClientRect()
+          const msgs = new Map<string, boolean>()
+          for (const e of Array.from(strip.querySelectorAll('*'))) {
+            if (e.closest('style, script, noscript, template, nav, form, select, [class*="menu" i], [class*="dropdown" i], [class*="country" i], [class*="locali" i]')) continue
+            if (!Array.from(e.childNodes).some((n) => n.nodeType === 3 && clean(n.textContent))) continue
+            const el = (e.closest('li, [class*="slide" i], [class*="item" i], [class*="message" i], p') as Element | null) || e
+            const t = clean((el as HTMLElement).innerText || el.textContent)
+            if (t.length < 12 || !t.includes(' ') || t.length > 160) continue
+            const r = el.getBoundingClientRect()
+            let on = r.width > 0 && r.height > 0 && r.left < box.right - 2 && r.right > box.left + 2 && r.top < box.bottom && r.bottom > box.top
+            for (let x: Element | null = el; x && on && x !== strip.parentElement; x = x.parentElement) {
+              const c = getComputedStyle(x)
+              if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) on = false
+            }
+            // the same message twice (a looping slider's clones, a shorter mobile wording): one entry, visible if either is
+            const key = Array.from(msgs.keys()).find((k) => k.slice(0, 25).toLowerCase() === t.slice(0, 25).toLowerCase()) || t
+            msgs.set(key.length >= t.length ? key : t, (msgs.get(key) || false) || on)
+            if (key !== t && key.length < t.length) msgs.delete(key)
+          }
+          if (msgs.size >= 2 && msgs.size <= 8 && Array.from(msgs.values()).some((v) => !v)) return Array.from(msgs.keys())
+        }
+        } catch {}
+        return null
+      })(),
       buyBox: buyBox ? (buyBox as HTMLElement).innerText.replace(/\n{2,}/g, '\n').slice(0, 2500) : null,
       buyBoxInputs: buyForm
         ? Array.from(buyForm.querySelectorAll('input, select'))
@@ -2608,7 +2664,35 @@ async function checkoutStep(page: Page, device: 'desktop' | 'mobile', width: num
   // a public address (no email, no phone) makes Shopify show its shipping methods
   // desktop only: the methods are the same on mobile, and the scan has to fit the function's time limit
   const shippingNote = entry && fill ? await revealShipping(page, country).catch(() => 'could not fill the test address') : undefined
-  const text = entry && fill ? await page.evaluate(() => (document.body?.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').slice(0, 8000)).catch(() => state.text) : state.text
+  const bodyText = entry && fill ? await page.evaluate(() => (document.body?.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').slice(0, 8000)).catch(() => state.text) : state.text
+  // the phone field as the form defines it: whether it is required, and the explanation behind its (?) icon.
+  // A closed tooltip is not in the screenshots, and Shopify's (visually hidden) tooltip text sits in innerText
+  // unattached to any field ("In case we need to contact you about your order" on iconamsterdam.com and
+  // tiptoe.fr). Phone fields only: the other fields are judged as before.
+  const phoneHints = await page.evaluate(() => {
+    const isPhone = (i: Element) => /tel/i.test(`${(i as HTMLInputElement).type} ${i.getAttribute('autocomplete') || ''}`) || /phone|t[eé]l[eé]phone/i.test(i.getAttribute('name') || '')
+    const clean = (s?: string | null) => (s || '').replace(/\s+/g, ' ').trim()
+    const out: string[] = []
+    const done = new Set<string>()
+    for (const f of Array.from(document.querySelectorAll('input:not([type="hidden"])')).filter(isPhone)) {
+      const r = f.getBoundingClientRect()
+      if (!r.width || !r.height) continue
+      const label = clean((f.id && document.querySelector(`label[for="${CSS.escape(f.id)}"]`)?.textContent) || f.getAttribute('aria-label') || f.getAttribute('placeholder')) || 'Phone'
+      if (done.has(label)) continue
+      done.add(label)
+      // the field's own box: the nearest ancestor holding a tooltip or a described icon, without the next field
+      let tip = ''
+      for (let box = f.parentElement, k = 0; box && k < 5 && !tip; box = box.parentElement, k++) {
+        if (Array.from(box.querySelectorAll('input:not([type="hidden"])')).some((x) => !isPhone(x))) break
+        const ids = Array.from(box.querySelectorAll('[aria-describedby]')).flatMap((e) => (e.getAttribute('aria-describedby') || '').split(/\s+/))
+        tip = clean([...Array.from(box.querySelectorAll('[role="tooltip"]')), ...ids.map((id) => (id ? document.getElementById(id) : null))].map((e) => e?.textContent).find((t) => clean(t)))
+      }
+      const required = (f as HTMLInputElement).required || f.getAttribute('aria-required') === 'true'
+      out.push(`- Phone field "${label}": ${required ? 'required by the form' : 'not required by the form'}.${tip ? ` Text behind its (?) icon, shown when the shopper hovers or taps the icon: "${tip.slice(0, 200)}"` : ''}`)
+    }
+    return out.length ? `PHONE FIELD, AS THE CHECKOUT FORM DEFINES IT (read from the page code, not visible in the screenshots):\n${out.join('\n')}` : ''
+  }).catch(() => '')
+  const text = phoneHints ? `${bodyText}\n\n${phoneHints}` : bodyText
   await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {})
   // Shopify's checkout scrolls inside a column, so the document looks one screen tall: grow the viewport to the content
   const inner = await page
