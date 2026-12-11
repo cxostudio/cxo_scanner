@@ -6,9 +6,9 @@ Free scan: no
 
 ## Accuracy (lab)
 
-- 6/13 right (46%), 2 false fails, 4 unstable, 0 couldn't check
+- 1/1 right (100%), 0 false fails, 12 unstable, 12 couldn't check
 - Second judge: not run
-- Lab verdict: audit
+- Lab verdict: testing
 
 ## Rule
 

@@ -8,7 +8,7 @@ Free scan: no
 
 - 6/6 right (100%), 0 false fails, 0 unstable, 0 couldn't check
 - Second judge: not run
-- Lab verdict: ready
+- Lab verdict: live
 
 ## Rule
 

@@ -498,6 +498,11 @@
   "decisions": [],
   "notes": [
    {
+    "at": "2026-12-11T11:00:42.548Z",
+    "note": "The footer shows the payment methods on Esteden.be. You can check for yourself. The scanner is wrong here.",
+    "url": "https://esteden.be/"
+   },
+   {
     "at": "2026-11-09T19:44:02.452Z",
     "note": "The footer shows the payment methods on Esteden.be. You can check for yourself. The scanner is wrong here.",
     "url": "https://www.esteden.be/"
@@ -516,11 +521,6 @@
     "at": "2026-11-09T06:33:30.086Z",
     "note": "In the screenshot here on the lab, indeed, we don't see the payment logos, but in reality, if you visit the websites and you check in the footer, the payment methods are actually displayed in there.",
     "url": "https://www.esteden.be/collections/interieur-assises"
-   },
-   {
-    "at": "2026-11-09T06:28:28.354Z",
-    "note": "The footer shows the payment methods on Esteden.be. You can check for yourself. The scanner is wrong here.",
-    "url": "https://www.esteden.be/"
    }
   ]
  },
@@ -868,14 +868,14 @@
   "decisions": [],
   "notes": [
    {
+    "at": "2026-12-11T11:42:11.508Z",
+    "note": "For me, \"Shop All\" is not a category, and I think it means that you are basically opening up a menu. I would say \"disagree\" on this one, and I would say \"fail.\"",
+    "url": "https://doreandrose.com/"
+   },
+   {
     "at": "2026-11-09T06:40:55.580Z",
     "note": "A dropdown menu 'Shop' needs to be clicked so shoppers must open a menu to see what the store sells.",
     "url": "https://www.livemomentous.com/"
-   },
-   {
-    "at": "2026-11-09T06:34:54.913Z",
-    "note": "For me, \"Shop All\" is not a category, and I think it means that you are basically opening up a menu. I would say \"disagree\" on this one, and I would say \"fail.\"",
-    "url": "https://doreandrose.com/"
    }
   ]
  },
@@ -1028,14 +1028,14 @@
   "decisions": [],
   "notes": [
    {
+    "at": "2026-12-11T11:42:11.508Z",
+    "note": "For me, Shop All, Bestsellers, Bundles, and Store Locators are not SEO-friendly.",
+    "url": "https://doreandrose.com/"
+   },
+   {
     "at": "2026-11-09T07:24:50.681Z",
     "note": "Here on desktop, the navigation only says \"Menu\" and \"Diagnostic\" -- so I don't agree that the links are descriptive and SEO-friendly.",
     "url": "https://martinecosmetics.com/products/brow-bitch-americano"
-   },
-   {
-    "at": "2026-11-09T06:34:54.913Z",
-    "note": "For me, Shop All, Bestsellers, Bundles, and Store Locators are not SEO-friendly.",
-    "url": "https://doreandrose.com/"
    }
   ]
  },

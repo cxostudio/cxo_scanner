@@ -6,7 +6,7 @@ Free scan: no
 
 ## Accuracy (lab)
 
-- 53/67 right (79%), 4 false fails, 10 unstable, 0 couldn't check
+- 5/6 right (83%), 1 false fails, 60 unstable, 61 couldn't check
 - Second judge: not run
 - Lab verdict: testing
 
@@ -54,5 +54,5 @@ Rename top-level menu items after the product types people search for ('Sleep ma
 
 ## Lessons
 
+- 2026-12-11 · https://doreandrose.com/ · note: For me, Shop All, Bestsellers, Bundles, and Store Locators are not SEO-friendly.
 - 2026-11-09 · https://martinecosmetics.com/products/brow-bitch-americano · note: Here on desktop, the navigation only says "Menu" and "Diagnostic" -- so I don't agree that the links are descriptive and SEO-friendly.
-- 2026-11-09 · https://doreandrose.com/ · note: For me, Shop All, Bestsellers, Bundles, and Store Locators are not SEO-friendly.

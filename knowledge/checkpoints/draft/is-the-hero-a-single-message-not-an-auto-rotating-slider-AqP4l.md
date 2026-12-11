@@ -6,8 +6,8 @@ Free scan: no
 
 ## Accuracy (lab)
 
-- 51/61 right (84%), 2 false fails, 5 unstable, 0 couldn't check
-- Second judge: 1/1
+- 43/47 right (91%), 1 false fails, 17 unstable, 14 couldn't check
+- Second judge: not run
 - Lab verdict: testing
 
 ## Rule

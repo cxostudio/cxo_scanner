@@ -6,7 +6,7 @@ Free scan: no
 
 ## Accuracy (lab)
 
-- 37/41 right (90%), 4 false fails, 4 unstable, 3 couldn't check
+- 14/14 right (100%), 0 false fails, 29 unstable, 32 couldn't check
 - Second judge: not run
 - Lab verdict: demote
 

@@ -6,7 +6,7 @@ Free scan: no
 
 ## Accuracy (lab)
 
-- 45/49 right (92%), 2 false fails, 2 unstable, 0 couldn't check
+- 8/10 right (80%), 2 false fails, 38 unstable, 39 couldn't check
 - Second judge: not run
 - Lab verdict: demote
 
@@ -62,5 +62,5 @@ NN/g on hidden navigation: https://www.nngroup.com/articles/hamburger-menus/
 
 ## Lessons
 
+- 2026-12-11 · https://doreandrose.com/ · note: For me, "Shop All" is not a category, and I think it means that you are basically opening up a menu. I would say "disagree" on this one, and I would say "fail."
 - 2026-11-09 · https://www.livemomentous.com/ · note: A dropdown menu 'Shop' needs to be clicked so shoppers must open a menu to see what the store sells.
-- 2026-11-09 · https://doreandrose.com/ · note: For me, "Shop All" is not a category, and I think it means that you are basically opening up a menu. I would say "disagree" on this one, and I would say "fail."

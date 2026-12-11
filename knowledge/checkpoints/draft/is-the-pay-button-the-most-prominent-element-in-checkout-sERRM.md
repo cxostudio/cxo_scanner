@@ -4,12 +4,6 @@ Airtable id: `recugOkV72c8sERRM`
 Scanner status: Draft  
 Free scan: no
 
-## Accuracy (lab)
-
-- 15/19 right (79%), 4 false fails, 4 unstable, 0 couldn't check
-- Second judge: 1/1
-- Lab verdict: testing
-
 ## Rule
 
 **Scanner question**

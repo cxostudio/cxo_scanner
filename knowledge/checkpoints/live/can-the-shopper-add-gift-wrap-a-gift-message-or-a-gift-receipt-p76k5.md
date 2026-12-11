@@ -4,12 +4,6 @@ Airtable id: `rectC0AcGhPAp76k5`
 Scanner status: Live  
 Free scan: no
 
-## Accuracy (lab)
-
-- 10/10 right (100%), 0 false fails, 0 unstable, 0 couldn't check
-- Second judge: not run
-- Lab verdict: live
-
 ## Rule
 
 **Scanner question**
