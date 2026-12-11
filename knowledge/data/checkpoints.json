@@ -1265,12 +1265,14 @@
    "Page area": "Header",
    "Pass when": "The header holds only logo, main navigation, search, account and cart; at most about 7 top-level menu items.",
    "Priority Level": "Medium",
+   "Proposed fail when": "The navigation itself is crowded: more than about 7 top-level menu links, two navigation rows of links stacked on top of each other, or icons with no clear meaning. Stacked announcement bars alone are never a fail here.",
    "Proposed justification": "**Why it matters**\nA busy header competes with the page content and pushes products down, especially on mobile.\n",
+   "Proposed pass when": "The navigation bar holds logo, main navigation, search, account, cart and at most a few utility items (country, wishlist, store finder); about 7 top-level menu links at most. Announcement or promo bars above the header do not count here (they have their own checkpoint).",
    "Proposed required actions": "Keep the header clean: logo, navigation, search, account and cart. Move everything else out.\n\n**What to do**\n1. Keep the header to logo, main menu, search, account and cart.\n2. Limit the top-level menu to about 7 items.\n3. Merge stacked bars (promo, USP, menu) into as few rows as possible.\n\n**Done when**\nThe header takes little space and every element in it has an obvious purpose.\n\n**Watch out**\n- On mobile, several stacked bars can eat a third of the screen before any product is visible.\n",
    "Required Actions": "Keep the header clean: logo, navigation, search, account and cart. Move everything else out.\n\n**What to do**\n1. Keep the header to logo, main menu, search, account and cart.\n2. Limit the top-level menu to about 7 items.\n3. Merge stacked bars (promo, USP, menu) into as few rows as possible.\n\n**Done when**\nThe header takes little space and every element in it has an obvious purpose.\n\n**Watch out**\n- On mobile, several stacked bars can eat a third of the screen before any product is visible.\n",
    "Review": "Keep",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 5 false fails (brooklinen, loopearplugs, drinkolipop: stacked promo bars counted as clutter; martinecosmetics x2: utility items like country and account counted as menu items). Promo bars are out of scope now, and only top-level menu links are counted.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
    "Scanner question": "Is the header free from clutter?",
    "Scanner status": "Live",
    "Seen in": [
@@ -1386,15 +1388,18 @@
    "Page area": "Header",
    "Pass when": "Shoppers see their own currency and language automatically, or can switch them with a visible selector. A selector in the footer is enough: it does not need to be in the header. A country or region picker (a list of countries, or a flag with the currency) counts as a selector.",
    "Priority Level": "Medium",
+   "Proposed fail when": "The store clearly sells abroad (country list, 'we ship worldwide', several currencies mentioned) but the shopper has no way to see or pick their own country, currency or language.",
    "Proposed justification": "**Why it matters**\nForeign prices make shoppers guess the real cost and worry about fees, which delays or stops the purchase.\n\n**Further reading**\n- [Nielsen Norman Group: language switchers on e-commerce sites](https://www.nngroup.com/articles/language-switching-ecommerce/)\n",
+   "Proposed not relevant when": "No sign the store sells abroad: one currency, no country list, no international shipping mention. Not offering a switcher is then normal, never a fail.",
+   "Proposed pass when": "Shoppers see their own currency and language automatically, or can switch them with a visible selector anywhere in the header, menu or footer. A list of countries or country codes in the footer (AE, AT, AU... or 'United States (USD $)') is a selector, and so is a flag or a currency next to the logo.",
    "Proposed required actions": "If you sell internationally, show shoppers prices in their currency and the site in their language.\n\n**What to do**\n1. Show each market its own currency and language, automatically if possible.\n2. Add a visible country or language selector (header or footer) for anyone who needs to change it.\n\n**Done when**\nA shopper from each main market sees prices in their currency and text in their language.\n\n**Watch out**\n- Not relevant for stores selling in one country and one language.\n",
    "Proposed short fix": "Show prices in each market's currency and add a visible country and language selector.",
    "Proposed title": "For international stores, do shoppers see their own currency and language?",
    "Required Actions": "If you sell internationally, show shoppers prices in their currency and the site in their language.\n\n**What to do**\n1. Show each market its own currency and language, automatically if possible.\n2. Add a visible country or language selector (header or footer) for anyone who needs to change it.\n\n**Done when**\nA shopper from each main market sees prices in their currency and text in their language.\n\n**Watch out**\n- Not relevant for stores selling in one country and one language.\n",
    "Review": "Keep",
    "Review note": "Allbirds and Momentous labelling (Louis, Nov 2026): a currency or country switcher in the footer passes; it should not compete for attention at the top.",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 7 false fails (allbirds x2, livemomentous x3: footer country list read as 'no selector'; brooklinen, esteden: single-market stores failed instead of not relevant). The country list now counts as a selector, and single-market stores are not relevant.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
    "Scanner question": "Does the navigation support quick language or currency switching (if applicable)?",
    "Scanner status": "Live",
    "Seen in": [
@@ -3320,14 +3325,16 @@
    "Page area": "Hero",
    "Pass when": "One or two buttons in the hero, visible without scrolling on a phone, in a contrasting color, with a label that says where it goes ('Shop best-sellers', 'Shop women').",
    "Priority Level": "High",
+   "Proposed fail when": "No call to action (only an image with no label, or a small text link), three or more competing buttons, low contrast, or the call to action only appears after scrolling on mobile.",
    "Proposed justification": "**Why it matters**\nThe hero is the most seen part of the site. A clear button turns that attention into a first click into the shop.\n\n**Further reading**\n- [Baymard: button design best practices](https://baymard.com/learn/button-design)\n- [UX Planet: 8 handy tips on CTA button design](https://uxplanet.org/ux-practices-8-handy-tips-on-cta-button-design-682fdb9c65bc)\n",
+   "Proposed pass when": "One or two clear calls to action in the hero, visible without scrolling on a phone, with a label that says where they go ('Shop best-sellers', 'Shop women'): buttons in a contrasting colour, or image tiles with a visible text label on them ('Necklaces', 'Leashes') that work as buttons.",
    "Proposed required actions": "Place one or two buttons at the top of the homepage, make them stand out, and give them clear, action-oriented text.\n\n**What to do**\n1. Decide the first step you want visitors to take (shop best-sellers, shop women, take the quiz).\n2. Put one or two buttons in the hero, in a contrasting color, large enough to tap easily.\n3. Label them with where they go ('Shop best-sellers', 'Shop women').\n4. Check they are visible without scrolling on a phone.\n5. Keep testing button text, color and placement with A/B tests, and keep what gets more clicks into the shop.\n\n**Done when**\nOn a phone, the first screen shows a clear button into the shop.\n\n**Watch out**\n- Three or more buttons compete with each other; a clickable image without a button is often missed.\n",
    "Required Actions": "Place one or two buttons at the top of the homepage, make them stand out, and give them clear, action-oriented text.\n\n**What to do**\n1. Decide the first step you want visitors to take (shop best-sellers, shop women, take the quiz).\n2. Put one or two buttons in the hero, in a contrasting color, large enough to tap easily.\n3. Label them with where they go ('Shop best-sellers', 'Shop women').\n4. Check they are visible without scrolling on a phone.\n5. Keep testing button text, color and placement with A/B tests, and keep what gets more clicks into the shop.\n\n**Done when**\nOn a phone, the first screen shows a clear button into the shop.\n\n**Watch out**\n- Three or more buttons compete with each other; a clickable image without a button is often missed.\n",
    "Review": "Rewrite",
    "Review note": "Measured part: button position and count on the mobile capture. Old wording: Does the hero section contain one or two visually prominent CTAs above the fold with relevant copy (e.g., 'Shop Now', 'Explore Collections')?",
-   "Rewrite": "Applied",
+   "Rewrite": "To review",
    "Rewrite comment": "For \"Required actions\", we can keep the proposed version but before \"What to do\", lets still add \"Place CTAs prominently above the fold, ensuring they are visually distinct with compelling, action-oriented text.\" from the original.\n\nI think we should somehow integrate still the \"testing variations\" concept to tell people to keep testing with different copy and design elements. \n\nFinally, \"Evidence\" is empty. Maybe we an keep the \"additional resources\" then ?",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Internal placeholders removed.",
+   "Rewrite notes": "9 Dec 2026, from 1 false fail (gigi-store: hero made of two labelled image tiles 'Colliers' and 'Laisses', label pass). Labelled image tiles now count as calls to action. Louis: confirm this is how you want it, it is a real interpretation change.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Internal placeholders removed.",
    "Scanner question": "Does the hero have one or two clear buttons, visible without scrolling on mobile?",
    "Scanner status": "Live",
    "Seen in": [
@@ -3654,15 +3661,17 @@
    "Page area": "Hero",
    "Pass when": "The current promotion (sale, code, bundle, gift with purchase) is in the announcement bar or hero, with what it is and its condition: code, threshold, percentage or end date. A menu link or tag ('Promotions', 'Sale') alone does not show the promotion.",
    "Priority Level": "High",
+   "Proposed fail when": "A store-wide or collection-wide promotion runs (a sale section, sitewide % off, a discount code offered in a pop-up) but is not shown at the top, or it says 'Big sale!' with no code, threshold, percentage or dates, or a countdown timer resets on reload (fake urgency).",
    "Proposed justification": "**Why it matters**\nA promotion only works if people see it. Hidden or vague offers waste the discount.\n",
+   "Proposed pass when": "The current promotion (sale, code, bundle, gift with purchase, brand week) is in the announcement bar or hero with at least one concrete term: a code, a threshold, a percentage, or its dates ('Fermob week, 7 to 25 October' passes). A menu link or tag ('Promotions', 'Sale') alone does not show the promotion.",
    "Proposed required actions": "When you run a promotion, show it at the top of the homepage with its terms, so nobody misses it.\n\n**What to do**\n1. Show sitewide or collection-wide promotions in the announcement bar or hero.\n2. State the terms: the code, the threshold, the percentage, or the end date.\n3. Add a clear button to the products on offer.\n4. Take it down as soon as it ends.\n\n**Done when**\nA visitor knows the current offer and how to get it from the top of the homepage.\n\n**Watch out**\n- 'Big sale!' without terms makes shoppers hunt for the details.\n",
    "Proposed short fix": "Put the running offer in the announcement bar or hero with its code or end date, linked to the sale products.",
    "Proposed title": "When a promotion runs, is it at the top of the homepage with its terms?",
    "Required Actions": "When you run a promotion, show it at the top of the homepage with its terms, so nobody misses it.\n\n**What to do**\n1. Show sitewide or collection-wide promotions in the announcement bar or hero.\n2. State the terms: the code, the threshold, the percentage, or the end date.\n3. Add a clear button to the products on offer.\n4. Take it down as soon as it ends.\n\n**Done when**\nA visitor knows the current offer and how to get it from the top of the homepage.\n\n**Watch out**\n- 'Big sale!' without terms makes shoppers hunt for the details.\n",
    "Review": "Rewrite",
    "Review note": "Absorbed rece6cI4zL9uA7dyO (site-wide offers). Urgency and scarcity are no longer required: fake urgency hurts trust and EU consumer rules treat fake countdowns as misleading. Decided by Louis, Nov 2026. Old wording: Are specific deals, special offers, or urgency offers highlighted near the top of the homepage?",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Internal placeholders removed.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 2 false fails (esteden: 'Fermob week du 7 au 25 octobre' has dates, which are a term; gigi-store: one product at -30% is not a running promotion, already in 'not relevant'). Dates now count as a term explicitly.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Internal placeholders removed.",
    "Scanner question": "When a promotion is running, is it visible at the top of the homepage with its terms?",
    "Scanner status": "Live",
    "Seen in": [
@@ -4423,14 +4432,16 @@
    "Page area": "Product grid",
    "Pass when": "Every sold-out product carries a clear 'Sold out' label on its card, and none is among the products visible on the first screen (the first row). Sold-out products in the second, third or a later row pass, as long as they are labelled; the end of the list is ideal. Hiding sold-out products also passes.",
    "Priority Level": "High",
+   "Proposed fail when": "A sold-out product in the first row of the grid on desktop (the row right under the heading and filters), even when labelled. Also fail when a sold-out product has no label on its card. A labelled sold-out product in the second row or lower is never a fail.",
    "Proposed justification": "**Why it matters**\nThe first row gets the most clicks. A sold-out product there wastes the best spot and frustrates shoppers who open it.\n",
+   "Proposed pass when": "Every sold-out product carries a clear 'Sold out' label on its card, and none is in the first row of the grid on desktop. Sold-out products from the second row down pass when labelled; the end of the list is ideal. Hiding sold-out products also passes.",
    "Proposed required actions": "Mark sold-out products clearly and move them out of the first rows, so shoppers don’t click into dead ends.\n\n**What to do**\n1. Label every sold-out product clearly on its card.\n2. Move sold-out products to the end of the grid, out of the first rows.\n\n**Done when**\nThe first screen of the grid shows only products a shopper can buy.\n\n**Watch out**\n- A sold-out best-seller on top is the most common case: sort it down.\n",
    "Proposed short fix": "Push sold-out products to the end of the grid and label each one 'Sold out'.",
    "Proposed title": "Are sold-out products labeled and kept out of the first row?",
    "Required Actions": "Mark sold-out products clearly and move them out of the first rows, so shoppers don’t click into dead ends.\n\n**What to do**\n1. Label every sold-out product clearly on its card.\n2. Move sold-out products to the end of the grid, out of the first rows.\n\n**Done when**\nThe first screen of the grid shows only products a shopper can buy.\n\n**Watch out**\n- A sold-out best-seller on top is the most common case: sort it down.\n",
    "Review": "Keep",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 1 false fail (martinecosmetics: labelled sold-out product in the second row failed). 'First screen' read as 'first rows' on mobile; now explicitly the first row on desktop.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
    "Scanner question": "Are sold-out products clearly marked and kept out of the first rows of the grid?",
    "Scanner status": "Live",
    "Seen in": [
@@ -5951,14 +5962,16 @@
    "Page area": "Gallery",
    "Pass when": "Every gallery image has the same proportions, so the gallery keeps its height when swiping.",
    "Priority Level": "Low",
+   "Proposed fail when": "Gallery images have clearly different proportions (some square, some portrait or landscape) and the gallery visibly changes height or shows bands. When unsure, do not fail.",
    "Proposed justification": "**Why it matters**\nMixed ratios make the gallery jump in height while swiping, which looks unpolished and shifts the content below it.\n",
+   "Proposed pass when": "Every gallery image has the same proportions (all square, or all portrait), so the gallery keeps its height when swiping. Judge the image frames, not what is inside them: a product shot small on a square background is still square.",
    "Proposed required actions": "Give all gallery images the same proportions (all square or all portrait), so the gallery looks consistent.\n\n**What to do**\n1. Choose one image ratio for the gallery (e.g. 4:5 for fashion, 1:1 for packshots).\n2. Export or crop every image to that ratio.\n3. Use the same ratio on category pages.\n\n**Done when**\nSwiping through the gallery, the image area keeps the same height.\n\n**Watch out**\n- Mixed ratios make the page jump on mobile, which moves the button under the shopper's thumb.\n\n**Helpful tools**\n- [Canva](https://www.canva.com/) to resize images to the same format.\n",
    "Proposed short fix": "Export all gallery images at one ratio (e.g. 4:5 for fashion, 1:1 for packshots).",
    "Required Actions": "Give all gallery images the same proportions (all square or all portrait), so the gallery looks consistent.\n\n**What to do**\n1. Choose one image ratio for the gallery (e.g. 4:5 for fashion, 1:1 for packshots).\n2. Export or crop every image to that ratio.\n3. Use the same ratio on category pages.\n\n**Done when**\nSwiping through the gallery, the image area keeps the same height.\n\n**Watch out**\n- Mixed ratios make the page jump on mobile, which moves the button under the shopper's thumb.\n\n**Helpful tools**\n- [Canva](https://www.canva.com/) to resize images to the same format.\n",
    "Review": "Rewrite",
    "Review note": "Rewritten: 'square' is too strict, fashion often uses portrait. Consistency is what matters. Old wording: Does the image gallery use square asset formats to maintain consistency?",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 3 false fails (graza, nomadgoods, wildone: square images read as mixed because of what is inside them). Best fix is measuring the image sizes in code (Ashish, ticket 3 'missing measurements'); this rewrite reduces false fails until then.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
    "Scanner question": "Do all gallery images have the same proportions (all square, or all portrait)?",
    "Scanner status": "Live",
    "Seen in": [
@@ -6683,15 +6696,17 @@
    "Page area": "Buy box",
    "Pass when": "Fashion: the colour or style is preselected (label \"Colour: X\", highlighted swatch, or one product page per colour) and the size is left to the shopper. A fashion page where size is the only choice left also passes. Other products: a default or best-selling option (scent, flavour, pack size, model) is preselected and the button works right away.",
    "Priority Level": "High",
+   "Proposed fail when": "Fashion: a size is preselected (wrong-size orders and returns). Other products (not clothing, shoes or bags): nothing is preselected and the button is disabled until the shopper picks every option.",
    "Proposed justification": "**Why it matters**\nEvery required choice is a step before the shopper can buy. A sensible default removes it for most people; a preselected size does the opposite and creates returns.\n\n**Evidence**\n- [Baymard: what to include in the buy section](https://baymard.com/guidelines/789-what-to-include-in-the-buy-section): variation selection is part of the buy section and must be clear before adding to cart.\n",
+   "Proposed pass when": "Fashion (clothing, shoes, bags): the colour or style is preselected (label 'Colour: X', highlighted swatch, or one product page per colour) and the size is left to the shopper. A button that reads 'Select a size' or stays disabled until a size is picked is the expected behaviour and passes. A fashion page where size is the only choice also passes. Other products: a default or best-selling option (scent, flavour, pack size, model) is preselected and the button works right away.",
    "Proposed required actions": "Preselect the most common option (color, scent, pack size) so the buy button works right away, but never preselect a clothing size.\n\n**What to do**\n1. Preselect the best-selling option for color, scent, flavor, pack size or model, so the button works on page load.\n2. For clothing and shoes, preselect the color but leave the size for the shopper to choose.\n3. Show the selected option's name ('Color: Black').\n\n**Done when**\nOn page load, the button can be used, except where only a size is missing on fashion items.\n\n**Watch out**\n- A preselected size causes wrong-size orders and returns.\n",
    "Proposed short fix": "Preselect the best-selling option (color, scent, pack size), never a clothing size.",
    "Proposed title": "Is a sensible variant preselected so the button works right away (but never a size)?",
    "Required Actions": "Preselect the most common option (color, scent, pack size) so the buy button works right away, but never preselect a clothing size.\n\n**What to do**\n1. Preselect the best-selling option for color, scent, flavor, pack size or model, so the button works on page load.\n2. For clothing and shoes, preselect the color but leave the size for the shopper to choose.\n3. Show the selected option's name ('Color: Black').\n\n**Done when**\nOn page load, the button can be used, except where only a size is missing on fashion items.\n\n**Watch out**\n- A preselected size causes wrong-size orders and returns.\n",
    "Review": "Rewrite",
    "Review note": "Old wording: Is the most common size/color preselected?",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 2 false fails (allbirds x2: shoes with no size preselected and a 'Select a size' button, judged with the non-fashion branch). Shoes and bags are named as fashion, and the 'Select a size' button is named as a pass.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
    "Scanner question": "Is a default variant preselected, so the shopper can add to cart right away (except sizes in fashion)?",
    "Scanner status": "Live",
    "Seen in": [
@@ -14199,13 +14214,15 @@
    "Page area": "Buy box",
    "Pass when": "The product page or its shipping and returns tab says whether returns are free or what they cost.",
    "Priority Level": "Medium",
+   "Proposed fail when": "No word on return costs anywhere on the product page, so the shopper only finds out after buying.",
    "Proposed justification": "**Why it matters**\nReturn cost is part of the price for anyone unsure about size, color or fit. Not knowing it makes the purchase feel riskier than it is.\n\n**Evidence**\n- [Baymard: current state of product page UX](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux): 44% of sites do not make the return policy visible on the product page, so shoppers have to go looking for it.\n",
+   "Proposed pass when": "Anywhere on the product page (buy box, its shipping and returns tab, or a returns section further down) it says whether returns are free or what they cost ('Free returns', 'Returns: €4.95').",
    "Proposed required actions": "Say clearly who pays for a return, before the shopper buys.\n\n**What to do**\n1. Say on the product page whether returns are free or what they cost.\n2. Put it next to the returns window, near the button or in the shipping and returns section.\n3. Use plain words: 'Free returns' or 'Returns cost €4.95, deducted from your refund'.\n\n**Done when**\nA shopper knows before adding to cart what a return would cost them.\n\n**Watch out**\n- 'Easy returns' says nothing about cost.\n- If returns are free only in some countries, say which.\n",
    "Required Actions": "Say clearly who pays for a return, before the shopper buys.\n\n**What to do**\n1. Say on the product page whether returns are free or what they cost.\n2. Put it next to the returns window, near the button or in the shipping and returns section.\n3. Use plain words: 'Free returns' or 'Returns cost €4.95, deducted from your refund'.\n\n**Done when**\nA shopper knows before adding to cart what a return would cost them.\n\n**Watch out**\n- 'Easy returns' says nothing about cost.\n- If returns are free only in some countries, say which.\n",
    "Review": "Rewrite",
    "Review note": "Kept separate from the returns window, Louis decision Nov 2026. Graza labelling (Louis, Nov 2026): food still fails when nothing is said about returns. Old wording: Are return shipping costs clearly communicated to the customer?",
-   "Rewrite": "Applied",
-   "Rewrite notes": "v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
+   "Rewrite": "To review",
+   "Rewrite notes": "9 Dec 2026, from 1 false fail (wildone: return cost stated in a page section, scanner said 'not where it counts (buy box)'). This checkpoint is about knowing the cost at all, not where: ALSO set 'Seen in' to Buy box + Page sections when you approve (the field the scanner uses to reject a pass found elsewhere). The 'returns window near the button' checkpoint keeps the strict placement.\n\nEarlier: v2 format: summary line before the steps, platform-neutral tools, further reading where there is no data. Platform plugins and vendor blogs from the original dropped.",
    "Scanner question": "Does the shopper know who pays for a return?",
    "Scanner status": "Live",
    "Seen in": [
@@ -18272,5 +18289,391 @@
    "Status": "To do"
   },
   "id": "recZFTVmJkjcsnh6j"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "For products with an effect, does the page say when results show?",
+   "Device": "Both",
+   "Fail when": "A product sold on an effect (skin, hair, sleep, energy, weight, performance) that never says when results show.",
+   "Impact weight": 3,
+   "Niches": [
+    "Beauty and skincare",
+    "Health and supplements"
+   ],
+   "Not relevant when": "Products with no effect over time (decorative cosmetics like lipstick, fashion, homeware, food eaten for taste).",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Description and details",
+   "Pass when": "The page says when to expect results, in time ('Visible results in 4 weeks', 'Feel the difference after 7 days') ideally with the source (study, users surveyed).",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion, niche: beauty and supplements).",
+   "Scanner question": "For products with an effect over time, does the page say when the shopper will see results?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "Gallery",
+    "Page sections"
+   ],
+   "Short fix": "Say when results show ('visible in 4 weeks') and on what basis.",
+   "Status": "To do"
+  },
+  "id": "rec99SVrUbMjuQieY"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "If the store offers a guarantee or trial, are its length and terms stated on the product page?",
+   "Device": "Both",
+   "Fail when": "A guarantee is mentioned only in vague words ('Satisfaction guaranteed', 'Risk-free', a 'Guarantee' badge) with no duration or terms, or it exists only on a policy page or in the footer.",
+   "Impact weight": 4,
+   "Niches": [
+    "All"
+   ],
+   "Not relevant when": "The store shows no guarantee, trial or warranty anywhere (the returns checkpoints cover the rest).",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Buy box",
+   "Pass when": "The product page names the guarantee or trial with a duration and what it covers: '100-night trial', '60-day money-back guarantee', 'Lifetime warranty on the frame', '2-year warranty'. In the buy box or a section the shopper sees without opening a policy page.",
+   "Priority Level": "High",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion). Different from 'reassurance under the button': this checks the guarantee is concrete, not just present.",
+   "Scanner question": "Is the product's guarantee or trial stated with its length and what it covers?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "Page sections"
+   ],
+   "Short fix": "Name the guarantee with its length and terms ('60-day money-back guarantee') near the button.",
+   "Status": "To do"
+  },
+  "id": "reccZbMPeLhEgMZKS"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "For products people buy several of, is there a quantity selector next to the button?",
+   "Device": "Both",
+   "Fail when": "A product people often buy several of (consumables, socks, refills, gifts in multiples) where the only way to get more is to add to cart again or change it in the cart.",
+   "Impact weight": 2,
+   "Niches": [
+    "Food and drink",
+    "Beauty and skincare",
+    "Health and supplements",
+    "Pets"
+   ],
+   "Not relevant when": "Products bought one at a time (furniture, devices, a single fashion item).",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Buy box",
+   "Pass when": "A quantity selector (+ and - or a number field) sits next to the add-to-cart button, or quantity packs (1, 2, 3 + saving) are offered in the buy box.",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion). Could become measured (a quantity input in the product form).",
+   "Scanner question": "For consumables and products bought in multiples, can the shopper pick a quantity next to the button?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box"
+   ],
+   "Short fix": "Add a quantity selector or quantity packs next to the add-to-cart button.",
+   "Status": "To do"
+  },
+  "id": "recFpQS8PeiilnDLZ"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "Does the page say what's in the box?",
+   "Device": "Both",
+   "Fail when": "A device or product with parts or accessories, and no list of what is delivered, so the shopper cannot tell if a cable, charger or part is included.",
+   "Impact weight": 3,
+   "Niches": [
+    "Electronics",
+    "Home and furniture",
+    "Sports and outdoor"
+   ],
+   "Not relevant when": "Single-item products with nothing else in the box (clothing, cosmetics, food). Packs and sets are covered by 'everything that is included'.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Description and details",
+   "Pass when": "A 'What's in the box' list or image shows every item delivered (device, cable, charger or not, case, manual, mounting parts).",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion, niche: electronics and home).",
+   "Scanner question": "Does the page list what comes in the box (cables, accessories, parts)?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Gallery",
+    "Page sections"
+   ],
+   "Short fix": "Add a 'What's in the box' list, saying clearly what is not included.",
+   "Sources": "https://baymard.com/research/electronics-and-office",
+   "Status": "To do"
+  },
+  "id": "recFRoXe52j4pfLca"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "Does the page compare the product with the usual alternative?",
+   "Device": "Both",
+   "Fail when": "A product that replaces something shoppers already use (a mass-market version, the old way, a competitor category) with no comparison anywhere on the page.",
+   "Impact weight": 3,
+   "Niches": [
+    "Beauty and skincare",
+    "Health and supplements",
+    "Food and drink",
+    "Home and furniture",
+    "Pets",
+    "Electronics"
+   ],
+   "Not relevant when": "Products with no obvious alternative to compare with, or commodity products where a comparison would not help (basic apparel, spare parts). Comparisons between the store's own products belong to 'help the shopper choose between similar products'.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Description and details",
+   "Pass when": "A comparison block or table shows why this product beats the usual alternative: 'Us vs. others', 'Dr Squatch vs. regular soap', a side-by-side with ticks and crosses, or before/after the switch.",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion). Common DTC pattern. Interpretation risk on 'obvious alternative': watch the lab for disputes.",
+   "Scanner question": "Does the page compare the product with the alternative shoppers use today (other brands or the usual way)?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Page sections"
+   ],
+   "Short fix": "Add a short 'us vs. the usual option' comparison on the product page.",
+   "Status": "To do"
+  },
+  "id": "recj0tMKCHko0gPG2"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "Is a short customer quote shown near the buy box?",
+   "Device": "Both",
+   "Fail when": "The product has reviews, but the only social proof near the buy box is the star rating: no customer words until the reviews section further down.",
+   "Impact weight": 3,
+   "Niches": [
+    "All"
+   ],
+   "Not relevant when": "The product has no reviews yet.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Reviews and social proof",
+   "Pass when": "One to three short customer quotes (a sentence each, with a name or 'Verified buyer') sit in the buy box or right under it, before the shopper has to scroll to the reviews section.",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion). Strong A/B pattern in DTC; to test in the lab before going Live.",
+   "Scanner question": "Is one short customer quote or review highlight shown near the buy box?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "First screen"
+   ],
+   "Short fix": "Put one short, specific customer quote in or right under the buy box.",
+   "Status": "To do"
+  },
+  "id": "recjXBpVdyfzeq9yi"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "For kids' products, does the page show the age range and safety standard?",
+   "Device": "Both",
+   "Fail when": "A children's product with no age range, or no safety standard named anywhere on the product page.",
+   "Impact weight": 3,
+   "Niches": [
+    "Kids"
+   ],
+   "Not relevant when": "Not a children's product.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Buy box",
+   "Pass when": "The age range ('3+ years', '0-6 months') is near the title or variant picker, and the safety standard or certification is named (EN 71, CE, ASTM, CPSIA, OEKO-TEX) on the page.",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion, niche: kids).",
+   "Scanner question": "For children's products, does the page show the age range and the safety standard it meets?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "Page sections"
+   ],
+   "Short fix": "Show the age range near the title and name the safety standard on the page.",
+   "Status": "To do"
+  },
+  "id": "recLWpOPzx9Mpl6QF"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "For food, does the page say how long it keeps and how it ships?",
+   "Device": "Both",
+   "Fail when": "A food or drink product with no word on how long it keeps, or a fresh or frozen product with no word on how it stays fresh in transit.",
+   "Impact weight": 2,
+   "Niches": [
+    "Food and drink"
+   ],
+   "Not relevant when": "Not food or drink.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Description and details",
+   "Pass when": "The page states shelf life or best-before ('Keeps 12 months unopened', 'Best within 6 weeks of roasting') and, for fresh or frozen products, how it ships (insulated box, cold packs, delivery days).",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion, niche: food and drink).",
+   "Scanner question": "For food and drink, does the page say how long the product keeps and how it is shipped fresh?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "Page sections"
+   ],
+   "Short fix": "Say how long it keeps and, for fresh products, how it ships cold.",
+   "Status": "To do"
+  },
+  "id": "recQE777VuinEN9jG"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "Does the brand reply to critical reviews?",
+   "Device": "Both",
+   "Fail when": "Critical reviews are visible but none has a reply from the brand.",
+   "Impact weight": 2,
+   "Niches": [
+    "All"
+   ],
+   "Not relevant when": "No critical review is visible in the screenshots (no reviews, only 4 and 5 stars shown, or the reviews are not opened).",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Reviews and social proof",
+   "Pass when": "At least one critical review (3 stars or less) visible on the page has a public reply from the brand that addresses the problem.",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion). Baymard: 53% of users seek out negative reviews; 87% of sites don't respond. Likely 'not relevant' often in screenshots: check the lab rate before going Live.",
+   "Scanner question": "Does the brand visibly reply to critical (1 to 3 star) reviews?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Page sections"
+   ],
+   "Short fix": "Reply publicly to critical reviews with what you did about the problem.",
+   "Sources": "https://baymard.com/research-articles/respond-to-negative-user-reviews",
+   "Status": "To do"
+  },
+  "id": "recTFjJBSSB08Swfb"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "Is the warranty length stated near the price?",
+   "Device": "Both",
+   "Fail when": "A durable product (device, appliance, furniture, gear) with no warranty length on the product page, or only in a policy page.",
+   "Impact weight": 3,
+   "Niches": [
+    "Electronics",
+    "Home and furniture",
+    "Sports and outdoor"
+   ],
+   "Not relevant when": "Consumables and fashion, where a warranty is not part of the decision.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Buy box",
+   "Pass when": "The buy box or the line under the button states the warranty length ('2-year warranty', 'Lifetime warranty').",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion, niche: electronics, home, sports).",
+   "Scanner question": "For durable products, is the warranty length stated near the price or button?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box"
+   ],
+   "Short fix": "State the warranty length next to the price or button.",
+   "Sources": "https://baymard.com/industries/electronics-and-office-ux",
+   "Status": "To do"
+  },
+  "id": "recu4CcaR9U8aOkFP"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "In the gifting season, does the product page say the last order date for delivery before the holiday?",
+   "Device": "Both",
+   "Fail when": "A gifting season is on (the store itself shows holiday banners, gift guides or holiday offers) and nothing on the product page says whether an order placed now arrives in time.",
+   "Impact weight": 4,
+   "Niches": [
+    "All"
+   ],
+   "Not relevant when": "Outside a gifting season, or the store shows no sign of the season (no holiday banner, guide or offer). Digital products and gift cards.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Buy box",
+   "Pass when": "In the weeks before a major gifting holiday (Christmas, Mother's Day, Valentine's Day), the buy box, the announcement bar or the delivery line states the last order date for delivery in time ('Order by Dec 18 for Christmas delivery'), or a delivery date that is clearly before the holiday.",
+   "Priority Level": "High",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion). Seasonal: not relevant most of the year, high impact in Nov-Dec. To test in the lab before going Live.",
+   "Scanner question": "During a gifting season, does the product page say until when to order for delivery before the holiday?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "First screen"
+   ],
+   "Short fix": "Show the last order date for holiday delivery right in the buy box.",
+   "Sources": "https://www.elasticpath.com/blog/tips-for-showing-holiday-shipping-cut-off-dates-offers\nhttps://baymard.com/research-articles/shipping-speed-vs-delivery-date",
+   "Status": "To do"
+  },
+  "id": "recU9BpgScKcUIWOw"
+ },
+ {
+  "createdTime": "2026-12-09T16:28:30.000Z",
+  "fields": {
+   "Check method": "AI on screenshots",
+   "Conversion Checkpoint": "Does the page say which pets the product suits?",
+   "Device": "Both",
+   "Fail when": "Sizes or variants (S/M/L, puppy/adult) with no weight, measurement or age to choose from, or no word on which pets it is for.",
+   "Impact weight": 3,
+   "Niches": [
+    "Pets"
+   ],
+   "Not relevant when": "Not a pet product.",
+   "Page Type": [
+    "recq3OalwwOefG2x5"
+   ],
+   "Page area": "Buy box",
+   "Pass when": "Near the variant picker or in the first details: which pets it suits (species, weight or size range, age stage), ideally with a size guide by weight or measurements ('S: 5-10 kg, neck 25-35 cm').",
+   "Priority Level": "Medium",
+   "Review": "New",
+   "Review note": "New, proposed by Claude 9 Dec 2026 (rule expansion, niche: pets).",
+   "Scanner question": "Does the page say which animal, size, age or breed the product is made for?",
+   "Scanner status": "Draft",
+   "Seen in": [
+    "Buy box",
+    "Page sections"
+   ],
+   "Short fix": "Show the weight, size or age range for each variant next to the picker.",
+   "Status": "To do"
+  },
+  "id": "recx5amjoODjuojtU"
  }
 ]
