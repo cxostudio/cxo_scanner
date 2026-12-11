@@ -112,11 +112,36 @@ export default function LabHome() {
   const runRejudge = async () => {
     setRejudge({ busy: true, note: 'Judging every test scan again with the current Airtable definitions…' })
     try {
-      const r = await fetch(api(`/lab/rejudge${key ? `?key=${encodeURIComponent(key)}` : ''}`), { method: 'POST' })
-      const d = await r.json()
-      if (!r.ok) throw new Error(d.error || String(r.status))
-      type Res = { ok: boolean; error?: string; before?: { agree: number; labelled: number } | null; after?: { agree: number; labelled: number } | null }
-      const res = d.scans as Res[]
+      type Res = { id?: string; ok: boolean; error?: string; before?: { agree: number; labelled: number } | null; after?: { agree: number; labelled: number } | null }
+      const kq = key ? `&key=${encodeURIComponent(key)}` : ''
+      // a reply that is not JSON (the host's own timeout or error page) becomes a readable error
+      const post = async (qs: string) => {
+        const r = await fetch(api(`/lab/rejudge?${qs}${kq}`), { method: 'POST' })
+        const text = await r.text()
+        let d: Record<string, unknown> = {}
+        try { d = JSON.parse(text) } catch { throw new Error(`server error ${r.status}: ${text.replace(/\s+/g, ' ').slice(0, 80)}`) }
+        if (!r.ok) throw new Error(String(d.error || r.status))
+        return d
+      }
+      // which scans, with the Airtable definitions read once for the run; then one scan per request,
+      // 3 at a time: all of them in one request ran past the server's 300 s limit
+      const list = await post('list=1')
+      const ids = (list.ids as string[]) || []
+      const res: Res[] = []
+      let next = 0
+      const worker = async () => {
+        while (next < ids.length) {
+          const id = ids[next++]
+          try {
+            const d = await post(`id=${encodeURIComponent(id)}&since=${list.since}`)
+            res.push(...((d.scans as Res[]) || []))
+          } catch (e) {
+            res.push({ id, ok: false, error: `${id}: ${(e as Error).message}` })
+          }
+          setRejudge({ busy: true, note: `Re-judging with the current Airtable definitions: ${res.length} of ${ids.length} scans done…` })
+        }
+      }
+      await Promise.all([worker(), worker(), worker()])
       const sum = (k: 'before' | 'after') => res.reduce((a, x) => ({ agree: a.agree + (x[k]?.agree || 0), labelled: a.labelled + (x[k]?.labelled || 0) }), { agree: 0, labelled: 0 })
       const b = sum('before')
       const a = sum('after')

@@ -3,7 +3,7 @@
 // judge until a checkpoint reaches 90%, without new scans or new labels.
 import { judgeErrors } from '@/lib/scanV2/judge'
 import { NextRequest, NextResponse } from 'next/server'
-import { refreshCheckpointRulesCache, type ScanRule } from '@/lib/conversionCheckpoints/getCheckpointRules'
+import { checkpointRulesCachedSince, refreshCheckpointRulesCache, type ScanRule } from '@/lib/conversionCheckpoints/getCheckpointRules'
 import { filterCheckpointsByUrl } from '@/lib/conversionCheckpoints/filterByUrlPageType'
 import { judgeEvidence } from '@/lib/scanV2'
 import { V2_MODEL } from '@/lib/scanV2/judge'
@@ -78,8 +78,13 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.OPENROUTER_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'OPENROUTER_API_KEY is not set' }, { status: 500 })
   try {
-    // fresh definitions: an edit in Airtable counts at once (the scan cache is kept for a day)
-    const fresh = await refreshCheckpointRulesCache()
+    // fresh definitions: an edit in Airtable counts at once (the scan cache is kept for a day).
+    // ?since= (one scan of a run the lab page drives): reuse the copy read at or after the run's start
+    // on this server instance instead of pulling Airtable for every scan; otherwise read it fresh.
+    const startedAt = Date.now()
+    const since = Number(req.nextUrl.searchParams.get('since'))
+    const cached = Number.isFinite(since) && since > 0 ? checkpointRulesCachedSince(since) : null
+    const fresh = cached ? { ok: true as const, data: cached } : await refreshCheckpointRulesCache()
     if (!fresh.ok) return NextResponse.json({ error: 'Could not read Airtable', detail: fresh.body }, { status: 502 })
     // ?dry=1 judges with the proposed definitions and saves nothing (test before going live); ?cps=rec1,rec2 limits the override
     const dry = req.nextUrl.searchParams.get('dry') === '1'
@@ -88,8 +93,12 @@ export async function POST(req: NextRequest) {
 
     const one = req.nextUrl.searchParams.get('id')
     // all: test scans, plus customer scans only once they have labels (re-judging unlabelled ones measures nothing)
-    const all = (await listTestScans()).map((s) => s.id)
-    const ids = one ? [one] : (await Promise.all(all.map(async (id) => (!isCustomerScanId(id) || Object.keys(await getLabels(id).catch(() => ({}))).length ? id : null)))).filter((x): x is string => !!x)
+    const ids = one
+      ? [one]
+      : (await Promise.all((await listTestScans()).map(async ({ id }) => (!isCustomerScanId(id) || Object.keys(await getLabels(id).catch(() => ({}))).length ? id : null)))).filter((x): x is string => !!x)
+    // ?list=1: only which scans a full re-judge covers, judging nothing. The lab page then sends one
+    // request per scan (?id=&since=): all scans in one request ran past the 300 s function limit.
+    if (req.nextUrl.searchParams.get('list') === '1') return NextResponse.json({ model: V2_MODEL(), ids, since: startedAt })
     const out: Awaited<ReturnType<typeof rejudgeOne>>[] = []
     // a few at a time: each re-judge sends ~20 screenshots per checkpoint group
     for (let i = 0; i < ids.length; i += 3) {
