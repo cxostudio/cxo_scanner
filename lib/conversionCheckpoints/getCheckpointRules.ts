@@ -295,6 +295,13 @@ export function setCheckpointRulesCache(data: CheckpointRulesOk): void {
   liveCache = { data, at: Date.now() }
 }
 
+/** The in-memory Airtable copy when it was pulled at or after `since` (ms), else null. The lab's
+ *  re-judge reads Airtable once at the start of a run, then judges one scan per request: those
+ *  requests reuse that copy instead of pulling Airtable again for every scan. */
+export function checkpointRulesCachedSince(since: number): CheckpointRulesOk | null {
+  return liveCache && liveCache.at >= since ? liveCache.data : null
+}
+
 /** "Empty cache" — drop the in-memory copy so reads revert to the committed snapshot. */
 export function clearCheckpointRulesCache(): void {
   liveCache = null

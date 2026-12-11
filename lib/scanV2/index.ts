@@ -258,6 +258,10 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
       ...(disagree ? { check: true, first: { answer: firstAnswer, reason: v?.evidence || '' }, second: { answer: ref!.answer, reason: ref!.evidence } } : ref && !settled.has(r.id) ? { second: { answer: ref.answer, reason: ref.evidence } } : {}),
     }
   })
+  // why each "couldn't check" happened, one line per reason (the model's own unknowns included)
+  const unknownBy = new Map<string, string[]>()
+  for (const r of results) if (r.status === 'unknown') unknownBy.set(r.check ? 'the two judges disagree' : r.reason, [...(unknownBy.get(r.check ? 'the two judges disagree' : r.reason) || []), r.ruleId])
+  if (unknownBy.size) console.warn(`[scanV2] couldn't check ${Array.from(unknownBy.values()).flat().length} of ${results.length} checkpoints on ${ev.url}:\n${Array.from(unknownBy).map(([why, ids]) => `  ${ids.length} × ${why.slice(0, 160)} (${ids.join(', ')})`).join('\n')}`)
   return { results, niche, measured, usage }
 }
 
