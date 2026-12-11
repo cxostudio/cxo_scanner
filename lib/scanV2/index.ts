@@ -7,7 +7,7 @@ const EMPTY_CART = 'rec53BnzEh3jbjz4O'
 import { captureEvidence, PageCheckError, type Evidence, type Tile } from './capture'
 import { judge, V2_MODEL, REFEREE_MODEL, type Niche, type Rule, type Verdict } from './judge'
 import { recall, remember } from './memory'
-import { MEASURED, applyUnfilledDelivery } from './measured'
+import { MEASURED } from './measured'
 
 export { PageCheckError }
 
@@ -214,7 +214,6 @@ export async function judgeEvidence(ev: Evidence, rules: Rule[], apiKey: string,
   // where the evidence sits must match Airtable "Seen in": the same rule for every checkpoint
   applySeenIn(rules, byId, verdicts)
   if (opts.guards !== false) applyGuards(rules, byId, typeof ev.facts?.catalogSize === 'number' ? ev.facts.catalogSize : undefined)
-  applyUnfilledDelivery(byId, ev)
   // a device that was not captured: its own checkpoints cannot be judged (the model otherwise borrows the other device)
   for (const [dev, tiles] of [['Mobile only', ev.mobileTiles], ['Desktop only', ev.desktopTiles]] as const)
     if (!tiles?.length)

@@ -964,53 +964,6 @@ async function settleFooter(page: Page): Promise<{ images: number; loaded: numbe
   return res
 }
 
-/** Delivery date apps fill their line in a second or two after load ("Order in: -, Get it by: ---" on
- *  drsquatch.com): screenshots taken before show only dashes, read as "no delivery date". When such a line is on
- *  the page, wait for its date (3 s at most). null = no delivery line with a placeholder: no wait at all. */
-export async function settleDeliveryDates(page: Page): Promise<{ state: 'filled' | 'empty'; text: string } | null> {
-  const read = () =>
-    page
-      .evaluate(() => {
-        // a delivery label, then what follows it on the line
-        const LABEL = /(get it by|arrives?(?: by| on)?|delivery(?: by| date)?|estimated delivery|order (?:in|within)|ships? (?:by|on)|receive it by|livraison(?: estimée)?|bezorgd(?: op)?|lieferung)\s*:?\s*(.*)$/i
-        // a placeholder: only dashes, dots or underscores (at least one), or "loading". Never just nothing: a
-        // heading such as "Shipping & Delivery" ends on its label and is not an empty widget
-        const EMPTY = /^[\s:]*[-–—_.·]+[\s\-–—_.·]*$|^loading\.*$/i
-        const out: { text: string; empty: boolean }[] = []
-        for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
-          if (el.children.length > 6) continue
-          const t = (el.innerText || '').replace(/\s+/g, ' ').trim()
-          if (t.length < 6 || t.length > 120 || !/get it by|arriv|deliver|order (in|within)|ships? (by|on)|receive it|livraison|bezorg|lieferung/i.test(t)) continue
-          // the smallest element holding the line, not every wrapper around it
-          if (Array.from(el.children).some((c) => ((c as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim() === t)) continue
-          const r = el.getBoundingClientRect()
-          if (r.width === 0 || r.height === 0 || getComputedStyle(el).visibility === 'hidden') continue
-          // "Order in: -, Get it by: ---": check each part on its own
-          const parts = t.split(/[,|•]/)
-          let labelled = false
-          let empty = false
-          for (const part of parts) {
-            const m = part.match(LABEL)
-            if (!m) continue
-            labelled = true
-            if (EMPTY.test(m[2].trim())) empty = true
-          }
-          if (labelled) out.push({ text: t, empty })
-        }
-        return out
-      })
-      .catch(() => [] as { text: string; empty: boolean }[])
-  let lines = await read()
-  if (!lines.some((l) => l.empty)) return null
-  const start = Date.now()
-  while (Date.now() - start < 3000 && lines.some((l) => l.empty)) {
-    await new Promise((r) => setTimeout(r, 200))
-    lines = await read()
-  }
-  const still = lines.find((l) => l.empty)
-  return still ? { state: 'empty', text: still.text } : { state: 'filled', text: (lines[0]?.text || '').slice(0, 120) }
-}
-
 function pageHeight(page: Page) {
   return page
     .evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, document.scrollingElement?.scrollHeight || 0))
@@ -3071,7 +3024,6 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
         await scrollForLazyContent(mobile)
         await cleanPage(mobile)
         const mobileFooter = await settleFooter(mobile)
-        const mobileDelivery = detectPageTypeFromUrl(finalUrl) === 'product' ? await settleDeliveryDates(mobile) : null
         mobileFacts = await mobile
           .evaluate(async () => {
             // body text size: median font size of visible paragraphs and list items
@@ -3093,7 +3045,6 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
           })
           .catch(() => ({}))
         mobileFacts.footerImages = mobileFooter
-        if (mobileDelivery) mobileFacts.deliveryDate = mobileDelivery
         mobileFacts.layoutShift = typeof layoutShift === 'number' ? Math.round(layoutShift * 1000) / 1000 : null
         // tap targets, header behaviour, logo: free scans too (tap targets is a free-scan checkpoint, ~2-3 s on the phone side)
         mobileFacts.probes = await mobileProbes(mobile).catch(() => null)
@@ -3150,9 +3101,6 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
     mark('d.scroll')
     let footerSettle = await settleFooter(desktop)
     mark('d.footer')
-    // delivery date apps on product pages: wait for the date before the screenshots (no wait when there is none)
-    const deliveryDate = detectPageTypeFromUrl(finalUrl) === 'product' ? await settleDeliveryDates(desktop) : null
-    mark('d.delivery')
     let facts: Record<string, unknown> = {}
     let text = ''
     let hiddenText = ''
@@ -3181,7 +3129,6 @@ async function captureOnce(rawUrl: string, opts: { extended?: boolean; remote?: 
       if (motion) facts.heroMotion = motion
       // how many footer images loaded before the shots: explains a later footer miss without screenshots
       facts.footerImages = footerSettle
-      if (deliveryDate) facts.deliveryDate = deliveryDate
       text = await desktop.evaluate(() => (document.body.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n')).catch(() => '')
       hiddenText = await readHiddenText(desktop)
       mark('d.facts')
